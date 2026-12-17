@@ -41,6 +41,20 @@ This command will move the starter code to the **example** directory and create 
 - If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
 - Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
 
+## Styling with NativeWind
+
+Use Tailwind utility classes with `className` on React Native components instead of writing
+component-specific CSS:
+
+```tsx
+<View className="flex-1 items-center justify-center bg-slate-950">
+  <Text className="text-xl font-bold text-white">Hello</Text>
+</View>
+```
+
+Classes in `src/` are scanned by `tailwind.config.js`. The `src/global.css` import is required to
+build the utilities; keep component styling in `className` where possible.
+
 ## Learn more
 
 To learn more about developing your project with Expo, look at the following resources:

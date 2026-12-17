@@ -1,0 +1,157 @@
+import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Animated,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { Link } from 'expo-router';
+import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const BOARD = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+function BoardArt() {
+  return (
+    <View className="relative h-[142px] w-[142px] rotate-[-8deg] rounded-[22px] border border-[#EFD18B]/45 bg-[#F7E7BD] p-[7px] shadow-2xl shadow-black/30">
+      <View className="flex-1 flex-row flex-wrap overflow-hidden rounded-[15px]">
+        {BOARD.map((tile, index) => (
+          <View
+            key={tile}
+            className={`h-1/3 w-1/3 items-center justify-center ${index % 2 === 0 ? 'bg-[#F4DFAE]' : 'bg-[#EED398]'}`}
+          >
+            <Text className="text-[10px] font-bold text-[#78633C]/70">{tile}</Text>
+            {index === 4 ? <View className="absolute h-[17px] w-[17px] rounded-full border-[4px] border-[#D8993C] bg-[#F6C85F]" /> : null}
+          </View>
+        ))}
+      </View>
+      <View className="absolute left-[38px] top-[20px] h-[68px] w-[5px] rotate-[31deg] rounded-full bg-[#B86746]" />
+      <View className="absolute left-[51px] top-[27px] h-[68px] w-[5px] rotate-[31deg] rounded-full bg-[#B86746]" />
+      {[0, 1, 2, 3].map((rung) => (
+        <View key={rung} className="absolute left-[39px] top-[30px] h-[3px] w-[17px] rotate-[31deg] rounded-full bg-[#F2BE86]" style={{ top: 33 + rung * 15 }} />
+      ))}
+      <View className="absolute -right-[8px] -top-[8px] h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-[#F8E6B8] bg-[#D78555]">
+        <Text className="text-[15px]">🐍</Text>
+      </View>
+    </View>
+  );
+}
+
+export default function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [float] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(float, { toValue: 1, duration: 2100, useNativeDriver: true }),
+        Animated.timing(float, { toValue: 0, duration: 2100, useNativeDriver: true }),
+      ]),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [float]);
+
+  const submit = () => {
+    if (!email.trim() || !password) {
+      Alert.alert('Almost there', 'Enter your email and password to roll in.');
+      return;
+    }
+    Alert.alert('You’re ready to play', 'Sign in is ready to connect to your account service.');
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-[#082F2A]" edges={['top', 'bottom']}>
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View className="mt-2 h-[172px] items-center justify-center overflow-visible">
+            <Animated.View style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [9, 1] }) }] }}>
+              <BoardArt />
+            </Animated.View>
+          </View>
+
+          <View className="mt-7 items-center">
+            <Text className="text-center text-[29px] font-black tracking-[-0.6px] text-[#FFF9E9]">Welcome back</Text>
+            <Text className="mt-1 text-center text-[14px] text-[#AFC6BA]">Your seat at the board is waiting.</Text>
+          </View>
+
+          <View className="mt-6">
+            <Text className="mb-2 ml-1 text-[11px] font-bold tracking-[1.3px] text-[#D4DFD5]">EMAIL ADDRESS</Text>
+            <View className="h-[54px] flex-row items-center rounded-2xl border border-white/10 bg-[#103B34] px-4">
+              <Mail size={18} color="#9BB6A7" />
+              <TextInput
+                className="ml-3 flex-1 py-0 text-[14px] text-white"
+                placeholder="you@example.com"
+                placeholderTextColor="#718C7F"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                textContentType="emailAddress"
+                returnKeyType="next"
+              />
+            </View>
+          </View>
+
+          <View className="mt-4">
+            <View className="mb-2 flex-row items-center justify-between px-1">
+              <Text className="text-[11px] font-bold tracking-[1.3px] text-[#D4DFD5]">PASSWORD</Text>
+            </View>
+            <View className="h-[54px] flex-row items-center rounded-2xl border border-white/10 bg-[#103B34] px-4">
+              <LockKeyhole size={18} color="#9BB6A7" />
+              <TextInput
+                className="ml-3 flex-1 py-0 text-[14px] text-white"
+                placeholder="Enter your password"
+                placeholderTextColor="#718C7F"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                autoComplete="password"
+                textContentType="password"
+                returnKeyType="done"
+                onSubmitEditing={submit}
+              />
+              <Pressable onPress={() => setShowPassword((current) => !current)} hitSlop={10} accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}>
+                {showPassword ? <EyeOff size={18} color="#9BB6A7" /> : <Eye size={18} color="#9BB6A7" />}
+              </Pressable>
+            </View>
+          </View>
+
+          <Pressable className="mt-4 flex-row items-center self-start" onPress={() => setRemember((current) => !current)} accessibilityRole="checkbox" accessibilityState={{ checked: remember }}>
+            <View className={`mr-2 h-[17px] w-[17px] items-center justify-center rounded-[5px] border ${remember ? 'border-[#F4C76B] bg-[#F4C76B]' : 'border-[#8DA99A]'}`}>
+              {remember ? <Check size={12} color="#123A31" strokeWidth={3} /> : null}
+            </View>
+            <Text className="text-[12px] text-[#B6C8BB]">Keep me signed in</Text>
+          </Pressable>
+
+          <Pressable onPress={submit} className="mt-5 h-[56px] flex-row items-center justify-center rounded-2xl bg-[#F4C76B] shadow-lg shadow-black/20" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
+            <Text className="mr-2 text-[15px] font-extrabold tracking-[0.3px] text-[#173A2D]">Sign in</Text>
+            <ArrowRight size={18} color="#173A2D" strokeWidth={2.5} />
+          </Pressable>
+
+          <View className="mt-5 flex-row items-center justify-center">
+            <Text className="text-[13px] text-[#AFC2B5]">New to the board? </Text>
+            <Link href="/signup" asChild>
+              <Pressable hitSlop={8}><Text className="text-[13px] font-bold text-[#F4C76B]">Create account</Text></Pressable>
+            </Link>
+          </View>
+          <Text className="mt-5 text-center text-[10px] leading-4 text-[#789184]">By continuing, you agree to our <Text className="text-[#C4D1C6]">Terms</Text> and <Text className="text-[#C4D1C6]">Privacy Policy</Text>.</Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
