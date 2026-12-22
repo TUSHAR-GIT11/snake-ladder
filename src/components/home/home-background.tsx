@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(128,75,18,0.72)',
   },
   coinFace: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   coinGlint: {
     position: 'absolute',

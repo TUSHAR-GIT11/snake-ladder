@@ -1,9 +1,14 @@
 import '../global.css';
 
-import { useCallback, useRef } from 'react';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useCallback, useEffect, useRef } from 'react';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { View, useColorScheme } from 'react-native';
+import { ActivityIndicator, View, useColorScheme } from 'react-native';
+import { SignupBonusController } from '@/components/modals/signup-bonus-controller';
+import { ReferralRewardController } from '@/components/referrals/referral-reward-controller';
+import { AuthProvider, useAuth } from '@/contexts/auth-context';
+import { CoinWalletProvider } from '@/contexts/coin-wallet-context';
+import { hasUnshownSignupBonus } from '@/services/signup-bonus';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -17,10 +22,51 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <View className="flex-1" onLayout={onLayoutRootView}>
-        <Stack screenOptions={{ headerShown: false }} />
-      </View>
-    </ThemeProvider>
+    <AuthProvider>
+      <CoinWalletProvider>
+        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <View className="flex-1" onLayout={onLayoutRootView}>
+            <AuthNavigator />
+            <SignupBonusController />
+            <ReferralRewardController />
+          </View>
+        </ThemeProvider>
+      </CoinWalletProvider>
+    </AuthProvider>
   );
+}
+
+function AuthNavigator() {
+  const { user, loading } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+  const routeGroup = segments[0];
+  const routeName = segments[1];
+
+  useEffect(() => {
+    if (loading) return;
+    let active = true;
+
+    const redirect = async () => {
+      if (routeGroup === '(auth)' && user) {
+        if (routeName === 'signup') return;
+        try {
+          if (await hasUnshownSignupBonus(user.id)) return;
+        } catch (error) {
+          console.error('[signup-bonus] Could not check pending signup bonus', error);
+        }
+        if (active) router.replace('/home');
+      } else if (segments.length > 0 && routeGroup !== '(auth)' && !user) {
+        router.replace('/login');
+      }
+    };
+
+    void redirect();
+    return () => {
+      active = false;
+    };
+  }, [loading, routeGroup, routeName, router, segments.length, user]);
+
+  if (loading) return <View className="flex-1 items-center justify-center bg-[#031C19]"><ActivityIndicator color="#F4C76B" /></View>;
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

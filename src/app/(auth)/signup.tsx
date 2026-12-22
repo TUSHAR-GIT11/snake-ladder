@@ -10,9 +10,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { supabase } from '@/lib/supabase';
+import { normalizeReferralCode, validateReferralCode } from '@/services/referrals';
+import { registerPendingSignupBonus } from '@/services/signup-bonus';
 
 const BOARD_TILES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
@@ -46,9 +49,10 @@ type FieldProps = {
   onChangeText: (value: string) => void;
   icon: React.ReactNode;
   keyboardType?: 'default' | 'email-address';
-  autoCapitalize?: 'none' | 'words';
+  autoCapitalize?: 'none' | 'words' | 'characters';
   secureTextEntry?: boolean;
   rightElement?: React.ReactNode;
+  maxLength?: number;
   autoComplete?: 'name' | 'email' | 'password' | 'password-new';
   textContentType?: 'name' | 'emailAddress' | 'newPassword';
   onSubmitEditing?: () => void;
@@ -64,6 +68,7 @@ function FormField({
   autoCapitalize,
   secureTextEntry,
   rightElement,
+  maxLength,
   autoComplete,
   textContentType,
   onSubmitEditing,
@@ -81,6 +86,7 @@ function FormField({
           onChangeText={onChangeText}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
+          maxLength={maxLength}
           autoComplete={autoComplete}
           textContentType={textContentType}
           secureTextEntry={secureTextEntry}
@@ -94,12 +100,15 @@ function FormField({
 }
 
 export default function SignupScreen() {
+  const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [float] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -113,7 +122,7 @@ export default function SignupScreen() {
     return () => animation.stop();
   }, [float]);
 
-  const createAccount = () => {
+  const createAccount = async () => {
     if (!name.trim() || !email.trim() || !password || !confirmPassword) {
       Alert.alert('Complete your details', 'Please fill in every field to create your account.');
       return;
@@ -130,7 +139,64 @@ export default function SignupScreen() {
       Alert.alert('Passwords do not match', 'Check both password fields and try again.');
       return;
     }
-    Alert.alert('You’re on the board', 'Account creation is ready to connect to your account service.');
+
+    const normalizedReferralCode = normalizeReferralCode(referralCode);
+    setIsSubmitting(true);
+    if (normalizedReferralCode) {
+      if (normalizedReferralCode.length !== 5) {
+        setIsSubmitting(false);
+        Alert.alert('Invalid referral code', 'Referral codes must be exactly 5 characters.');
+        return;
+      }
+      if (!/^[A-Z0-9]{5}$/.test(normalizedReferralCode)) {
+        setIsSubmitting(false);
+        Alert.alert('Invalid referral code', 'Use only letters (A-Z) and numbers (0-9).');
+        return;
+      }
+      try {
+        const isValid = await validateReferralCode(normalizedReferralCode);
+        if (!isValid) {
+          setIsSubmitting(false);
+          Alert.alert('Invalid referral code', 'Check the code with your friend and try again.');
+          return;
+        }
+      } catch (error) {
+        setIsSubmitting(false);
+        Alert.alert(
+          'Could not validate referral code',
+          error instanceof Error ? error.message : 'Please try again.',
+        );
+        return;
+      }
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: {
+          full_name: name.trim(),
+          ...(normalizedReferralCode ? { referral_code: normalizedReferralCode } : {}),
+        },
+      },
+    });
+    setIsSubmitting(false);
+    if (error) {
+      Alert.alert('Could not create account', error.message);
+      return;
+    }
+    if (data.user?.id && data.user.identities?.length) {
+      try {
+        await registerPendingSignupBonus(data.user.id);
+      } catch (bonusError) {
+        console.error('[signup-bonus] Could not remember new signup', bonusError);
+      }
+    }
+    if (data.session) {
+      return;
+    }
+    Alert.alert('Check your email', 'We sent you a confirmation link. Confirm your email, then sign in.');
+    router.replace('/login');
   };
 
   return (
@@ -176,6 +242,15 @@ export default function SignupScreen() {
               textContentType="emailAddress"
             />
             <FormField
+              label="REFERRAL CODE (OPTIONAL)"
+              placeholder="Enter a friend's code"
+              value={referralCode}
+              onChangeText={setReferralCode}
+              icon={<UserRound size={18} color="#9BB6A7" />}
+              autoCapitalize="none"
+              maxLength={5}
+            />
+            <FormField
               label="PASSWORD"
               placeholder="At least 8 characters"
               value={password}
@@ -208,8 +283,8 @@ export default function SignupScreen() {
             />
           </View>
 
-          <Pressable onPress={createAccount} className="mt-6 h-[56px] flex-row items-center justify-center rounded-2xl bg-[#F4C76B] shadow-lg shadow-black/20" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
-            <Text className="mr-2 text-[15px] font-extrabold tracking-[0.3px] text-[#173A2D]">Create account</Text>
+          <Pressable onPress={createAccount} disabled={isSubmitting} className="mt-6 h-[56px] flex-row items-center justify-center rounded-2xl bg-[#F4C76B] shadow-lg shadow-black/20" style={({ pressed }) => ({ opacity: pressed || isSubmitting ? 0.7 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
+            <Text className="mr-2 text-[15px] font-extrabold tracking-[0.3px] text-[#173A2D]">{isSubmitting ? 'Creating account...' : 'Create account'}</Text>
             <ArrowRight size={18} color="#173A2D" strokeWidth={2.5} />
           </Pressable>
 

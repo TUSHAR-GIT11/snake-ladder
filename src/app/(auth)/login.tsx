@@ -10,9 +10,11 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { supabase } from '@/lib/supabase';
+import { hasUnshownSignupBonus } from '@/services/signup-bonus';
 
 const BOARD = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
@@ -43,10 +45,12 @@ function BoardArt() {
 }
 
 export default function LoginScreen() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [float] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -60,12 +64,24 @@ export default function LoginScreen() {
     return () => animation.stop();
   }, [float]);
 
-  const submit = () => {
+  const submit = async () => {
     if (!email.trim() || !password) {
       Alert.alert('Almost there', 'Enter your email and password to roll in.');
       return;
     }
-    Alert.alert('You’re ready to play', 'Sign in is ready to connect to your account service.');
+    setIsSubmitting(true);
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setIsSubmitting(false);
+    if (error) {
+      Alert.alert('Could not sign in', error.message);
+      return;
+    }
+    try {
+      if (data.user && await hasUnshownSignupBonus(data.user.id)) return;
+    } catch (bonusError) {
+      console.error('[signup-bonus] Could not check pending signup bonus', bonusError);
+    }
+    router.replace('/home');
   };
 
   return (
@@ -138,8 +154,8 @@ export default function LoginScreen() {
             <Text className="text-[12px] text-[#B6C8BB]">Keep me signed in</Text>
           </Pressable>
 
-          <Pressable onPress={submit} className="mt-5 h-[56px] flex-row items-center justify-center rounded-2xl bg-[#F4C76B] shadow-lg shadow-black/20" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
-            <Text className="mr-2 text-[15px] font-extrabold tracking-[0.3px] text-[#173A2D]">Sign in</Text>
+          <Pressable onPress={submit} disabled={isSubmitting} className="mt-5 h-[56px] flex-row items-center justify-center rounded-2xl bg-[#F4C76B] shadow-lg shadow-black/20" style={({ pressed }) => ({ opacity: pressed || isSubmitting ? 0.7 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
+            <Text className="mr-2 text-[15px] font-extrabold tracking-[0.3px] text-[#173A2D]">{isSubmitting ? 'Signing in...' : 'Sign in'}</Text>
             <ArrowRight size={18} color="#173A2D" strokeWidth={2.5} />
           </Pressable>
 

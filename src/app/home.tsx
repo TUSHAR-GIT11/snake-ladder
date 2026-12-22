@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
-  ImageBackground,
+  AppState,
   Pressable,
   ScrollView,
   StatusBar,
@@ -10,61 +10,42 @@ import {
   type LayoutChangeEvent,
   type ScrollViewInstance,
 } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   Bell,
   Bot,
+  Coins,
   Dices,
   Globe2,
   House,
+  Plus,
   UserRound,
   UsersRound,
 } from 'lucide-react-native';
 import { GameModeCard } from '@/components/home/game-mode-card';
 import { HomeBackground } from '@/components/home/home-background';
+import { HomeGameBanner } from '@/components/home/home-game-banner';
 import { GameTheme } from '@/constants/game-theme';
-
-const bannerImage = require('../../assets/images/home-game-banner.png');
+import { useAuth } from '@/contexts/auth-context';
+import { useCoinWallet } from '@/contexts/coin-wallet-context';
+import { getTimeOfDayGreeting } from '@/lib/time-of-day-greeting';
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const { user, signOut } = useAuth();
+  const { balance: coinBalance } = useCoinWallet();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [gameModesY, setGameModesY] = useState(0);
-  const diceFloat = useSharedValue(0);
-  const snakeSway = useSharedValue(0);
+  const [greeting, setGreeting] = useState(() => getTimeOfDayGreeting());
 
   useEffect(() => {
-    diceFloat.value = withRepeat(
-      withSequence(
-        withTiming(-8, { duration: 1250, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0, { duration: 1250, easing: Easing.inOut(Easing.ease) }),
-      ),
-      -1,
-      false,
-    );
-    snakeSway.value = withRepeat(
-      withSequence(
-        withTiming(5, { duration: 1800, easing: Easing.inOut(Easing.ease) }),
-        withTiming(-2, { duration: 1800, easing: Easing.inOut(Easing.ease) }),
-      ),
-      -1,
-      true,
-    );
-  }, [diceFloat, snakeSway]);
-
-  const diceStyle = useAnimatedStyle(() => ({ transform: [{ translateY: diceFloat.value }] }));
-  const snakeStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: snakeSway.value }, { rotate: `${snakeSway.value * 1.2}deg` }],
-  }));
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setGreeting(getTimeOfDayGreeting());
+    });
+    return () => subscription.remove();
+  }, []);
 
   const handleModesLayout = useCallback((event: LayoutChangeEvent) => {
     setGameModesY(event.nativeEvent.layout.y);
@@ -85,44 +66,51 @@ export default function HomeScreen() {
           contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 18 }}
           showsVerticalScrollIndicator={false}
         >
-          <View className="mb-5 flex-row items-center justify-between">
+          <View className="mb-9 flex-row items-center justify-between">
             <View className="flex-row items-center">
-              <Link href="/login" asChild>
-                <Pressable className="mr-3 h-[48px] w-[48px] items-center justify-center rounded-full border border-[#F4C76B]/40 bg-[#124B40]" accessibilityRole="button" accessibilityLabel="Open your profile">
-                  <UserRound size={22} color={GameTheme.gold} strokeWidth={1.8} />
-                </Pressable>
-              </Link>
+              <Pressable
+                className="mr-3 h-[48px] w-[48px] items-center justify-center rounded-full border border-[#F4C76B]/40 bg-[#124B40]"
+                accessibilityRole="button"
+                accessibilityLabel="Open profile"
+                onPress={() => router.push('/profile')}
+              >
+                <UserRound size={22} color={GameTheme.gold} strokeWidth={1.8} />
+              </Pressable>
               <View>
-                <Text className="text-[12px] font-medium text-[#B7C9BC]">Good evening,</Text>
-                <Text className="mt-0.5 text-[18px] font-extrabold tracking-[-0.25px] text-[#FFF8E8]">Explorer <Text className="text-[17px]">✦</Text></Text>
+                <Text className="text-[12px] font-medium text-[#B7C9BC]">{greeting},</Text>
+                <Text className="mt-0.5 text-[18px] font-extrabold tracking-[-0.25px] text-[#FFF8E8]">{user?.user_metadata.full_name || user?.email || 'Explorer'}</Text>
               </View>
             </View>
-            <Pressable
-              className="relative h-[44px] w-[44px] items-center justify-center rounded-full border border-white/10 bg-white/[0.05]"
-              onPress={() => Alert.alert('You’re all caught up', 'New game notifications will show up here.')}
-              accessibilityRole="button"
-              accessibilityLabel="Notifications"
-            >
-              <Bell size={19} color={GameTheme.text} strokeWidth={1.8} />
-              <View className="absolute right-[9px] top-[8px] h-[7px] w-[7px] rounded-full border border-[#062F2A] bg-[#F4C76B]" />
-            </Pressable>
+            <View className="relative h-[40px] w-[40px] items-center">
+              <Pressable
+                className="relative h-[40px] w-[40px] items-center justify-center rounded-full border border-white/10 bg-white/[0.05]"
+                onPress={() => Alert.alert('You’re all caught up', 'New game notifications will show up here.')}
+                accessibilityRole="button"
+                accessibilityLabel="Notifications"
+              >
+                <Bell size={17} color={GameTheme.text} strokeWidth={1.8} />
+                <View className="absolute right-[8px] top-[7px] h-[7px] w-[7px] rounded-full border border-[#062F2A] bg-[#F4C76B]" />
+              </Pressable>
+              <View
+                className="absolute right-0 top-[44px] z-10 h-[34px] w-[90px] flex-row items-center rounded-full border border-[#F4C76B]/45 bg-[#0B3A33] pl-2 pr-0"
+                accessible
+                accessibilityLabel={`Coin balance: ${coinBalance === null ? 'unavailable' : coinBalance}`}
+              >
+                <View className="flex-row items-center">
+                  <Coins size={15} color={GameTheme.gold} strokeWidth={2} />
+                  <Text className="ml-1 max-w-[48px] text-[12px] font-bold text-[#FFF8E8]" numberOfLines={1}>
+                    {coinBalance === null ? '--' : coinBalance.toLocaleString()}
+                  </Text>
+                </View>
+                <View className="ml-1.5 h-[26px] w-[26px] items-center justify-center rounded-full bg-[#F4C76B]">
+                  <Plus size={16} color="#173A2D" strokeWidth={2.5} />
+                </View>
+              </View>
+            </View>
           </View>
 
-          <View className="mb-7 overflow-hidden rounded-[28px] border border-[#F4C76B]/25 bg-[#104B3F] shadow-xl shadow-black/25">
-            <ImageBackground source={bannerImage} resizeMode="cover" className="h-[218px] justify-center">
-              <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: '37%', bottom: 13 }, diceStyle]}>
-                <View className="h-[38px] w-[38px] items-center justify-center rounded-[11px] border border-white/80 bg-[#FFF7E5] shadow-xl shadow-black/40" style={{ transform: [{ rotate: '13deg' }] }}>
-                  <View className="absolute left-[8px] top-[8px] h-[6px] w-[6px] rounded-full bg-[#D65C45]" />
-                  <View className="absolute right-[8px] top-[8px] h-[6px] w-[6px] rounded-full bg-[#D65C45]" />
-                  <View className="h-[6px] w-[6px] rounded-full bg-[#D65C45]" />
-                  <View className="absolute bottom-[8px] left-[8px] h-[6px] w-[6px] rounded-full bg-[#D65C45]" />
-                  <View className="absolute bottom-[8px] right-[8px] h-[6px] w-[6px] rounded-full bg-[#D65C45]" />
-                </View>
-              </Animated.View>
-              <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: 17, top: 13 }, snakeStyle]}>
-                <Text className="text-[29px]" style={{ textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>🐍</Text>
-              </Animated.View>
-            </ImageBackground>
+          <View className="mb-7 -mx-5">
+            <HomeGameBanner />
           </View>
 
           <View onLayout={handleModesLayout}>
@@ -143,7 +131,7 @@ export default function HomeScreen() {
               eyebrow="MAKE IT A MEMORY"
               icon={UsersRound}
               iconColors={['#C98A43', '#8C5535']}
-              onPress={() => Alert.alert('Play with Friends', 'Private matches for 2–4 players are coming soon.')}
+              onPress={() => router.push('/game/play-with-friends')}
             />
             <GameModeCard
               index={1}
@@ -152,7 +140,7 @@ export default function HomeScreen() {
               eyebrow="TEST YOUR STRATEGY"
               icon={Bot}
               iconColors={['#348E75', '#175548']}
-              onPress={() => Alert.alert('Play vs AI', 'AI matches are coming soon.')}
+              onPress={() => router.push('/game/play-vs-ai')}
             />
             <GameModeCard
               index={2}
@@ -161,7 +149,7 @@ export default function HomeScreen() {
               eyebrow="THE WORLD IS YOUR BOARD"
               icon={Globe2}
               iconColors={['#4D8BA0', '#28566D']}
-              onPress={() => Alert.alert('Online Multiplayer', 'Online rooms are coming soon.')}
+              onPress={() => router.push('/game/online-multiplayer')}
             />
           </View>
         </ScrollView>
@@ -183,12 +171,12 @@ export default function HomeScreen() {
               <Dices size={21} color="#92AA9E" strokeWidth={1.8} />
               <Text className="mt-1 text-[10px] font-semibold text-[#92AA9E]">Play</Text>
             </Pressable>
-            <Link href="/login" asChild>
-              <Pressable className="min-w-[56px] items-center py-1.5" accessibilityRole="button" accessibilityLabel="Open your account">
+            <Pressable className="min-w-[56px] items-center py-1.5" accessibilityRole="button" accessibilityLabel="Sign out" onPress={async () => {
+              try { await signOut(); } catch (error) { Alert.alert('Could not sign out', error instanceof Error ? error.message : 'Please try again.'); }
+            }}>
                 <UserRound size={21} color="#92AA9E" strokeWidth={1.8} />
-                <Text className="mt-1 text-[10px] font-semibold text-[#92AA9E]">Profile</Text>
-              </Pressable>
-            </Link>
+                <Text className="mt-1 text-[10px] font-semibold text-[#92AA9E]">Sign out</Text>
+            </Pressable>
           </View>
         </LinearGradient>
       </View>

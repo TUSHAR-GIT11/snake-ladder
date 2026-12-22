@@ -3,17 +3,15 @@ import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Crown } from 'lucide-react-native';
+import { useAuth } from '@/contexts/auth-context';
 
 export default function SplashScreen() {
   const router = useRouter();
+  const { user, loading } = useAuth();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      router.replace('/home');
-    }, 2500);
-
-    return () => clearTimeout(timer);
-  }, [router]);
+    if (!loading) router.replace(user ? '/home' : '/login');
+  }, [loading, router, user]);
 
   return (
     <SafeAreaView className="flex-1 bg-[#064E46]">
