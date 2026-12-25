@@ -200,48 +200,13 @@ export function GameBoardIllustration() {
 
           <Ellipse cx="180" cy="148" rx="168" ry="104" fill="url(#boardGlow)" />
           <Ellipse cx="180" cy="225" rx="116" ry="14" fill="#00140F" fillOpacity="0.72" />
-          <Ellipse
-            cx="180"
-            cy="192"
-            rx="150"
-            ry="44"
-            fill="none"
-            stroke="url(#boardGold)"
-            strokeOpacity="0.92"
-            strokeWidth="3"
-          />
-          <Ellipse
-            cx="180"
-            cy="193"
-            rx="133"
-            ry="34"
-            fill="none"
-            stroke="#FFE18A"
-            strokeOpacity="0.38"
-            strokeWidth="1.5"
-          />
+          <Ellipse cx="180" cy="192" rx="150" ry="44" fill="none" stroke="url(#boardGold)" strokeOpacity="0.92" strokeWidth="3" />
+          <Ellipse cx="180" cy="193" rx="133" ry="34" fill="none" stroke="#FFE18A" strokeOpacity="0.38" strokeWidth="1.5" />
 
-          <Path
-            d="m54 145 126-65 130 65v17l-130 66L54 162z"
-            fill="#634015"
-            stroke="#9D691E"
-            strokeWidth="2"
-          />
-          <Path
-            d="m54 145 126-65 130 65-130 66z"
-            fill="#0B4935"
-            stroke="url(#boardGold)"
-            strokeWidth="5"
-            strokeLinejoin="round"
-          />
+          <Path d="m54 145 126-65 130 65v17l-130 66L54 162z" fill="#634015" stroke="#9D691E" strokeWidth="2" />
+          <Path d="m54 145 126-65 130 65-130 66z" fill="#0B4935" stroke="url(#boardGold)" strokeWidth="5" strokeLinejoin="round" />
           <BoardTiles />
-          <Path
-            d="m54 145 126-65 130 65-130 66z"
-            fill="none"
-            stroke="url(#boardGold)"
-            strokeWidth="4"
-            strokeLinejoin="round"
-          />
+          <Path d="m54 145 126-65 130 65-130 66z" fill="none" stroke="url(#boardGold)" strokeWidth="4" strokeLinejoin="round" />
 
           <G fill="none" strokeLinecap="round" strokeLinejoin="round">
             <Path d="m90 157 27 14m-8-45 27 15" stroke="#60340F" strokeWidth="13" />
@@ -251,37 +216,10 @@ export function GameBoardIllustration() {
             <Path d="m93 147 22-38m-4 42 23-39m-20 16 22 13m-14-26 22 14" stroke="#FFF1B7" strokeOpacity="0.72" strokeWidth="1.2" />
           </G>
 
-          <Path
-            d="M214 189c-18-11 0-22 19-33 21-12 37-22 33-38-3-13-17-20-30-14"
-            fill="none"
-            stroke="#073D2B"
-            strokeWidth="22"
-            strokeLinecap="round"
-          />
-          <Path
-            d="M214 189c-18-11 0-22 19-33 21-12 37-22 33-38-3-13-17-20-30-14"
-            fill="none"
-            stroke="url(#snakeGreen)"
-            strokeWidth="17"
-            strokeLinecap="round"
-          />
-          <Path
-            d="M214 189c-9-6-9-11-2-17 8-7 21-12 31-20"
-            fill="none"
-            stroke="url(#snakeBelly)"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-          <Ellipse
-            cx="239"
-            cy="100"
-            rx="17"
-            ry="12"
-            transform="rotate(-28 239 100)"
-            fill="url(#snakeGreen)"
-            stroke="#D3EA83"
-            strokeWidth="2"
-          />
+          <Path d="M214 189c-18-11 0-22 19-33 21-12 37-22 33-38-3-13-17-20-30-14" fill="none" stroke="#073D2B" strokeWidth="22" strokeLinecap="round" />
+          <Path d="M214 189c-18-11 0-22 19-33 21-12 37-22 33-38-3-13-17-20-30-14" fill="none" stroke="url(#snakeGreen)" strokeWidth="17" strokeLinecap="round" />
+          <Path d="M214 189c-9-6-9-11-2-17 8-7 21-12 31-20" fill="none" stroke="url(#snakeBelly)" strokeWidth="7" strokeLinecap="round" />
+          <Ellipse cx="239" cy="100" rx="17" ry="12" transform="rotate(-28 239 100)" fill="url(#snakeGreen)" stroke="#D3EA83" strokeWidth="2" />
           <Ellipse cx="235" cy="97" rx="4" ry="5" fill="#FFF9D7" stroke="#316B2F" strokeWidth="1" />
           <Circle cx="236" cy="97" r="2" fill="#182B1A" />
           <Circle cx="236.5" cy="96.5" r="0.7" fill="#FFFFFF" />

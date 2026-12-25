@@ -7,11 +7,11 @@ import { useAuth } from '@/contexts/auth-context';
 
 export default function SplashScreen() {
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, isGuest, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading) router.replace(user ? '/home' : '/login');
-  }, [loading, router, user]);
+    if (!loading) router.replace(user || isGuest ? '/home' : '/login');
+  }, [isGuest, loading, router, user]);
 
   return (
     <SafeAreaView className="flex-1 bg-[#064E46]">

@@ -1,18 +1,11 @@
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useEffect, useState } from 'react';
-import {
-  Alert,
-  Animated,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, Animated, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { HomeBackground } from '@/components/home/home-background';
+import { useAuth } from '@/contexts/auth-context';
 import { supabase } from '@/lib/supabase';
 import { hasUnshownSignupBonus } from '@/services/signup-bonus';
 
@@ -46,6 +39,7 @@ function BoardArt() {
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { startGuestSession } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -84,8 +78,19 @@ export default function LoginScreen() {
     router.replace('/home');
   };
 
+  const continueAsGuest = async () => {
+    try {
+      await startGuestSession();
+      router.replace('/home');
+    } catch (error) {
+      Alert.alert('Could not start guest mode', error instanceof Error ? error.message : 'Please try again.');
+    }
+  };
+
   return (
-    <SafeAreaView className="flex-1 bg-[#082F2A]" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-[#FDF6ED]" edges={['top', 'bottom']}>
+      <StatusBar barStyle="dark-content" />
+      <HomeBackground />
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           className="flex-1"
@@ -100,18 +105,18 @@ export default function LoginScreen() {
           </View>
 
           <View className="mt-7 items-center">
-            <Text className="text-center text-[29px] font-black tracking-[-0.6px] text-[#FFF9E9]">Welcome back</Text>
-            <Text className="mt-1 text-center text-[14px] text-[#AFC6BA]">Your seat at the board is waiting.</Text>
+            <Text className="text-center text-[29px] font-black tracking-[-0.6px] text-[#241B14]">Welcome back</Text>
+            <Text className="mt-1 text-center text-[14px] text-[#8D8579]">Your seat at the board is waiting.</Text>
           </View>
 
           <View className="mt-6">
-            <Text className="mb-2 ml-1 text-[11px] font-bold tracking-[1.3px] text-[#D4DFD5]">EMAIL ADDRESS</Text>
-            <View className="h-[54px] flex-row items-center rounded-2xl border border-white/10 bg-[#103B34] px-4">
-              <Mail size={18} color="#9BB6A7" />
+            <Text className="mb-2 ml-1 text-[11px] font-bold tracking-[1.3px] text-[#8D8579]">EMAIL ADDRESS</Text>
+            <View className="h-[54px] flex-row items-center rounded-2xl border border-[#E7D7C3] bg-white px-4">
+              <Mail size={18} color="#A96832" />
               <TextInput
-                className="ml-3 flex-1 py-0 text-[14px] text-white"
+                className="ml-3 flex-1 py-0 text-[14px] text-[#241B14]"
                 placeholder="you@example.com"
-                placeholderTextColor="#718C7F"
+                placeholderTextColor="#8D8579"
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -125,14 +130,14 @@ export default function LoginScreen() {
 
           <View className="mt-4">
             <View className="mb-2 flex-row items-center justify-between px-1">
-              <Text className="text-[11px] font-bold tracking-[1.3px] text-[#D4DFD5]">PASSWORD</Text>
+              <Text className="text-[11px] font-bold tracking-[1.3px] text-[#8D8579]">PASSWORD</Text>
             </View>
-            <View className="h-[54px] flex-row items-center rounded-2xl border border-white/10 bg-[#103B34] px-4">
-              <LockKeyhole size={18} color="#9BB6A7" />
+            <View className="h-[54px] flex-row items-center rounded-2xl border border-[#E7D7C3] bg-white px-4">
+              <LockKeyhole size={18} color="#A96832" />
               <TextInput
-                className="ml-3 flex-1 py-0 text-[14px] text-white"
+                className="ml-3 flex-1 py-0 text-[14px] text-[#241B14]"
                 placeholder="Enter your password"
-                placeholderTextColor="#718C7F"
+                placeholderTextColor="#8D8579"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -142,30 +147,33 @@ export default function LoginScreen() {
                 onSubmitEditing={submit}
               />
               <Pressable onPress={() => setShowPassword((current) => !current)} hitSlop={10} accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}>
-                {showPassword ? <EyeOff size={18} color="#9BB6A7" /> : <Eye size={18} color="#9BB6A7" />}
+                {showPassword ? <EyeOff size={18} color="#A96832" /> : <Eye size={18} color="#A96832" />}
               </Pressable>
             </View>
           </View>
 
           <Pressable className="mt-4 flex-row items-center self-start" onPress={() => setRemember((current) => !current)} accessibilityRole="checkbox" accessibilityState={{ checked: remember }}>
-            <View className={`mr-2 h-[17px] w-[17px] items-center justify-center rounded-[5px] border ${remember ? 'border-[#F4C76B] bg-[#F4C76B]' : 'border-[#8DA99A]'}`}>
-              {remember ? <Check size={12} color="#123A31" strokeWidth={3} /> : null}
+            <View className={`mr-2 h-[17px] w-[17px] items-center justify-center rounded-[5px] border ${remember ? 'border-[#A96832] bg-[#A96832]' : 'border-[#C8B49A]'}`}>
+              {remember ? <Check size={12} color="#FFFFFF" strokeWidth={3} /> : null}
             </View>
-            <Text className="text-[12px] text-[#B6C8BB]">Keep me signed in</Text>
+            <Text className="text-[12px] text-[#8D8579]">Keep me signed in</Text>
           </Pressable>
 
-          <Pressable onPress={submit} disabled={isSubmitting} className="mt-5 h-[56px] flex-row items-center justify-center rounded-2xl bg-[#F4C76B] shadow-lg shadow-black/20" style={({ pressed }) => ({ opacity: pressed || isSubmitting ? 0.7 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
-            <Text className="mr-2 text-[15px] font-extrabold tracking-[0.3px] text-[#173A2D]">{isSubmitting ? 'Signing in...' : 'Sign in'}</Text>
-            <ArrowRight size={18} color="#173A2D" strokeWidth={2.5} />
+          <Pressable hapticFeedback="medium" onPress={submit} disabled={isSubmitting} className="mt-5 h-[56px] flex-row items-center justify-center rounded-2xl bg-[#A96832] shadow-lg shadow-[#A96832]/20" style={({ pressed }) => ({ opacity: pressed || isSubmitting ? 0.78 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
+            <Text className="mr-2 text-[15px] font-extrabold tracking-[0.3px] text-white">{isSubmitting ? 'Signing in...' : 'Sign in'}</Text>
+            <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.5} />
+          </Pressable>
+
+          <Pressable onPress={() => void continueAsGuest()} className="mt-3 h-[52px] items-center justify-center rounded-2xl border border-[#D8C3A5] bg-white" accessibilityRole="button">
+            <Text className="text-[14px] font-extrabold text-[#A96832]">Play Offline as Guest</Text>
           </Pressable>
 
           <View className="mt-5 flex-row items-center justify-center">
-            <Text className="text-[13px] text-[#AFC2B5]">New to the board? </Text>
+            <Text className="text-[13px] text-[#8D8579]">New to the board? </Text>
             <Link href="/signup" asChild>
-              <Pressable hitSlop={8}><Text className="text-[13px] font-bold text-[#F4C76B]">Create account</Text></Pressable>
+              <Pressable hitSlop={8}><Text className="text-[13px] font-bold text-[#A96832]">Create account</Text></Pressable>
             </Link>
           </View>
-          <Text className="mt-5 text-center text-[10px] leading-4 text-[#789184]">By continuing, you agree to our <Text className="text-[#C4D1C6]">Terms</Text> and <Text className="text-[#C4D1C6]">Privacy Policy</Text>.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

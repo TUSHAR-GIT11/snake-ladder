@@ -1,6 +1,5 @@
 import Svg, {
   Circle,
-  ClipPath,
   Defs,
   Ellipse,
   G,
@@ -18,219 +17,97 @@ export function OnlineMultiplayerIllustration() {
       viewBox="0 0 240 240"
       preserveAspectRatio="xMidYMid meet"
       accessible
-      accessibilityLabel="A golden globe with a glowing Wi-Fi symbol and orbital ring"
+      accessibilityLabel="Two connected players linked through a premium emerald room gateway"
     >
       <Defs>
         <RadialGradient id="aura" cx="50%" cy="48%" rx="50%" ry="50%">
-          <Stop offset="0" stopColor="#C8A04B" stopOpacity="0.22" />
-          <Stop offset="0.64" stopColor="#5E9A64" stopOpacity="0.1" />
+          <Stop offset="0" stopColor="#F1C96A" stopOpacity="0.24" />
+          <Stop offset="0.58" stopColor="#78A879" stopOpacity="0.11" />
           <Stop offset="1" stopColor="#0A3529" stopOpacity="0" />
         </RadialGradient>
-        <RadialGradient id="globeSurface" cx="32%" cy="24%" rx="82%" ry="86%">
-          <Stop offset="0" stopColor="#2B8972" />
-          <Stop offset="0.48" stopColor="#12614F" />
-          <Stop offset="0.82" stopColor="#064238" />
-          <Stop offset="1" stopColor="#022B26" />
+        <RadialGradient id="emerald" cx="34%" cy="22%" rx="78%" ry="84%">
+          <Stop offset="0" stopColor="#36A27C" />
+          <Stop offset="0.48" stopColor="#176651" />
+          <Stop offset="0.82" stopColor="#0A4A3D" />
+          <Stop offset="1" stopColor="#06372F" />
         </RadialGradient>
-        <LinearGradient id="globeRim" x1="20%" y1="8%" x2="86%" y2="94%">
+        <LinearGradient id="gold" x1="12%" y1="4%" x2="88%" y2="96%">
           <Stop offset="0" stopColor="#FFF1A4" />
-          <Stop offset="0.24" stopColor="#EBC95D" />
-          <Stop offset="0.64" stopColor="#9E641D" />
+          <Stop offset="0.22" stopColor="#EBC95D" />
+          <Stop offset="0.62" stopColor="#A96A22" />
           <Stop offset="0.9" stopColor="#F4D66E" />
           <Stop offset="1" stopColor="#FFF0A3" />
         </LinearGradient>
-        <LinearGradient id="orbitalGold" x1="8%" y1="14%" x2="92%" y2="86%">
-          <Stop offset="0" stopColor="#FFF3AD" />
-          <Stop offset="0.3" stopColor="#E5AE3D" />
-          <Stop offset="0.72" stopColor="#A96A1E" />
-          <Stop offset="1" stopColor="#FFE788" />
+        <LinearGradient id="cream" x1="20%" y1="0%" x2="82%" y2="100%">
+          <Stop offset="0" stopColor="#FFF8DF" />
+          <Stop offset="0.62" stopColor="#F2D58A" />
+          <Stop offset="1" stopColor="#D6A74D" />
         </LinearGradient>
-        <LinearGradient id="wifiGold" x1="50%" y1="0%" x2="50%" y2="100%">
-          <Stop offset="0" stopColor="#FFF7C6" />
-          <Stop offset="0.38" stopColor="#FFD65F" />
-          <Stop offset="1" stopColor="#E89022" />
+        <LinearGradient id="bronze" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0" stopColor="#D9B36A" />
+          <Stop offset="1" stopColor="#7A4A1D" />
         </LinearGradient>
-        <ClipPath id="globeClip">
-          <Circle cx="120" cy="116" r="55" />
-        </ClipPath>
       </Defs>
 
       <Ellipse cx="120" cy="120" rx="105" ry="105" fill="url(#aura)" />
-      <Ellipse
-        cx="120"
-        cy="191"
-        rx="58"
-        ry="11"
-        fill="#00140F"
-        fillOpacity="0.72"
-      />
+      <Ellipse cx="120" cy="194" rx="64" ry="13" fill="#06372F" fillOpacity="0.18" />
 
-      <G rotation="-19" origin="120, 116">
-        <Ellipse
-          cx="120"
-          cy="116"
-          rx="91"
-          ry="28"
-          fill="none"
-          stroke="#E8AE43"
-          strokeOpacity="0.19"
-          strokeWidth="9"
-        />
-        <Ellipse
-          cx="120"
-          cy="116"
-          rx="91"
-          ry="28"
-          fill="none"
-          stroke="url(#orbitalGold)"
-          strokeOpacity="0.78"
-          strokeWidth="2"
-        />
+      <G fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M67 139c11-18 29-29 53-29 24 0 42 11 53 29" stroke="#A96932" strokeOpacity="0.18" strokeWidth="12" />
+        <Path d="M67 139c11-18 29-29 53-29 24 0 42 11 53 29" stroke="url(#gold)" strokeOpacity="0.92" strokeWidth="3" />
+        <Path d="M67 139c11 18 29 29 53 29 24 0 42-11 53-29" stroke="#A96932" strokeOpacity="0.14" strokeWidth="10" />
+        <Path d="M67 139c11 18 29 29 53 29 24 0 42-11 53-29" stroke="url(#gold)" strokeOpacity="0.72" strokeWidth="2" />
       </G>
 
-      <Circle
-        cx="120"
-        cy="116"
-        r="58"
-        fill="none"
-        stroke="#F6C95F"
-        strokeOpacity="0.18"
-        strokeWidth="10"
-      />
-      <Circle cx="120" cy="116" r="55" fill="url(#globeSurface)" />
-
-      <G clipPath="url(#globeClip)">
-        <Ellipse
-          cx="120"
-          cy="116"
-          rx="26"
-          ry="55"
-          fill="none"
-          stroke="#A9D49A"
-          strokeOpacity="0.2"
-          strokeWidth="1.2"
-        />
-        <Ellipse
-          cx="120"
-          cy="116"
-          rx="48"
-          ry="55"
-          fill="none"
-          stroke="#A9D49A"
-          strokeOpacity="0.16"
-          strokeWidth="1"
-        />
-        <Path
-          d="M66 103c17-8 35-11 54-11s37 3 54 11M67 128c17 8 35 11 53 11s37-3 53-11"
-          fill="none"
-          stroke="#B8D7A2"
-          strokeOpacity="0.19"
-          strokeWidth="1"
-        />
-        <Path
-          d="M82 79c6 4 11 9 12 16l-7 8-10 2-4 9-9-2-4-10 6-14 8-7zm38-13 12 5 5 8-8 7-11-3-7-8zm34 26 9 2 9 9-5 8-12-2-7-8zm-65 40 11 3 7 9-4 12-10 4-7-9-5-11zm43 15 9-5 12 3 2 10-10 7-11-3z"
-          fill="#D9C375"
-          fillOpacity="0.33"
-        />
-        <Path
-          d="M80 71c-16 13-25 34-21 56 4 23 19 41 41 49"
-          fill="none"
-          stroke="#F6E8A6"
-          strokeOpacity="0.46"
-          strokeWidth="3"
-        />
+      <G>
+        <Ellipse cx="120" cy="118" rx="49" ry="49" fill="#06372F" fillOpacity="0.12" />
+        <Circle cx="120" cy="118" r="43" fill="url(#emerald)" stroke="url(#gold)" strokeWidth="4" />
+        <Circle cx="120" cy="118" r="35" fill="none" stroke="#B9D89B" strokeOpacity="0.22" strokeWidth="1.5" />
+        <Path d="M120 77c-9 9-14 20-14 41 0 21 5 32 14 41 9-9 14-20 14-41 0-21-5-32-14-41z" fill="none" stroke="#D4E2B5" strokeOpacity="0.16" strokeWidth="1.2" />
+        <Path d="M82 110c12 6 25 9 38 9s26-3 38-9M82 126c12-6 25-9 38-9s26 3 38 9" fill="none" stroke="#D4E2B5" strokeOpacity="0.16" strokeWidth="1.2" />
       </G>
 
-      <Circle
-        cx="120"
-        cy="116"
-        r="55"
-        fill="none"
-        stroke="url(#globeRim)"
-        strokeWidth="3"
-      />
-      <Path
-        d="M88 73c8-6 18-10 29-11"
-        fill="none"
-        stroke="#FFF8D6"
-        strokeOpacity="0.82"
-        strokeLinecap="round"
-        strokeWidth="2"
-      />
-      <Circle cx="87" cy="75" r="2" fill="#FFF6C6" />
-
-      <G
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <Path
-          d="M99 112q21-19 42 0"
-          stroke="#FFBE35"
-          strokeOpacity="0.38"
-          strokeWidth="12"
-        />
-        <Path
-          d="M104 119q16-14 32 0"
-          stroke="#FFBE35"
-          strokeOpacity="0.38"
-          strokeWidth="11"
-        />
-        <Path
-          d="M110 126q10-8 20 0"
-          stroke="#FFBE35"
-          strokeOpacity="0.38"
-          strokeWidth="10"
-        />
-        <Path
-          d="M99 112q21-19 42 0M104 119q16-14 32 0M110 126q10-8 20 0"
-          stroke="url(#wifiGold)"
-          strokeWidth="4"
-        />
+      <G>
+        <Circle cx="120" cy="118" r="25" fill="url(#cream)" stroke="#FFF5C7" strokeWidth="1.5" />
+        <Circle cx="120" cy="118" r="19" fill="#C7A45A" fillOpacity="0.22" />
+        <Path d="M109 122c0-7 5-12 11-12s11 5 11 12v5h-22z" fill="#174C3E" />
+        <Circle cx="120" cy="101" r="7" fill="#174C3E" />
+        <Path d="M113 101c2-5 12-7 15-1" fill="none" stroke="#FFF1B4" strokeOpacity="0.55" strokeLinecap="round" strokeWidth="2" />
+        <Circle cx="120" cy="118" r="4" fill="#D8AF54" stroke="#FFF2B4" strokeWidth="1" />
       </G>
-      <Circle cx="120" cy="134" r="3.3" fill="#FFB62E" fillOpacity="0.4" />
-      <Circle cx="120" cy="133" r="2.6" fill="url(#wifiGold)" />
-      <Circle cx="119" cy="132" r="0.8" fill="#FFFCE7" />
 
-      <Path
-        d="M37 139c12 15 32 24 55 27"
-        fill="none"
-        stroke="#F9D568"
-        strokeOpacity="0.4"
-        strokeLinecap="round"
-        strokeWidth="3"
-      />
-      <G rotation="-19" origin="120, 116">
-        <Path
-          d="M39 132c13 17 35 27 61 29"
-          fill="none"
-          stroke="#F5B640"
-          strokeOpacity="0.28"
-          strokeLinecap="round"
-          strokeWidth="8"
-        />
-        <Path
-          d="M39 132c13 17 35 27 61 29"
-          fill="none"
-          stroke="url(#orbitalGold)"
-          strokeLinecap="round"
-          strokeWidth="3"
-        />
-        <Path
-          d="M181 72c11 5 18 12 21 20"
-          fill="none"
-          stroke="url(#orbitalGold)"
-          strokeLinecap="round"
-          strokeWidth="2"
-        />
+      <G>
+        <Ellipse cx="66" cy="147" rx="31" ry="31" fill="#06372F" fillOpacity="0.12" />
+        <Circle cx="66" cy="147" r="27" fill="url(#gold)" />
+        <Circle cx="66" cy="147" r="22" fill="#FFF8E8" />
+        <Circle cx="66" cy="141" r="7" fill="#A96832" />
+        <Path d="M52 161c2-10 8-15 14-15s12 5 14 15" fill="#B77A48" />
+        <Circle cx="66" cy="147" r="27" fill="none" stroke="#FFF1A4" strokeOpacity="0.42" strokeWidth="2" />
       </G>
-      <Circle cx="44" cy="137" r="2.2" fill="#FFF0A2" />
-      <Circle cx="197" cy="86" r="1.8" fill="#FFE18A" />
-      <Path
-        d="M158 57l2.4 5.2 5.6 1.1-5.6 1.2-2.4 5.1-1.2-5.1-5.2-1.2 5.2-1.1z"
-        fill="#FFF0A2"
-        fillOpacity="0.9"
-      />
+
+      <G>
+        <Ellipse cx="174" cy="147" rx="31" ry="31" fill="#06372F" fillOpacity="0.12" />
+        <Circle cx="174" cy="147" r="27" fill="url(#gold)" />
+        <Circle cx="174" cy="147" r="22" fill="#FFF8E8" />
+        <Circle cx="174" cy="141" r="7" fill="#17664B" />
+        <Path d="M160 161c2-10 8-15 14-15s12 5 14 15" fill="#238058" />
+        <Circle cx="174" cy="147" r="27" fill="none" stroke="#FFF1A4" strokeOpacity="0.42" strokeWidth="2" />
+      </G>
+
+      <G>
+        <Path d="M100 63l20-11 20 11-4 15h-32z" fill="url(#gold)" stroke="#FFF2B1" strokeWidth="1.2" strokeLinejoin="round" />
+        <Path d="M104 78h32l-3 7h-26z" fill="url(#bronze)" />
+        <Circle cx="120" cy="52" r="3.5" fill="#FFF1A4" stroke="#A96832" strokeWidth="1" />
+      </G>
+
+      <G>
+        <Circle cx="120" cy="38" r="2" fill="#F4C76B" />
+        <Circle cx="120" cy="38" r="7" fill="none" stroke="#F4C76B" strokeOpacity="0.24" strokeWidth="1" />
+        <Circle cx="49" cy="106" r="2" fill="#F4C76B" />
+        <Circle cx="191" cy="106" r="2" fill="#F4C76B" />
+        <Path d="M38 124l2.5 5.5L46 132l-5.5 2.5L38 140l-2.5-5.5L30 132l5.5-2.5z" fill="#FFF0A2" fillOpacity="0.78" />
+        <Path d="M202 72l2 4.5L209 79l-5 2-2 4.5L200 81l-5-2 5-2.5z" fill="#FFF0A2" fillOpacity="0.78" />
+      </G>
     </Svg>
   );
 }

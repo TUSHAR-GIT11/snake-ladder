@@ -1,8 +1,12 @@
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Pressable, StatusBar, Text } from 'react-native';
+import { ActivityIndicator, BackHandler, StatusBar, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@/contexts/auth-context';
+import { GameModeScreen } from '@/components/game/game-mode-screen';
 import { ServerCoinGameScreen } from '@/components/game/server-coin-game-screen';
+import { HomeBackground } from '@/components/home/home-background';
 import { ExitGameConfirmationModal } from '@/components/modals/exit-game-confirmation-modal';
 import { abandonCoinGame, newCoinGameRequestId, startAiCoinGame } from '@/services/coin-games';
 
@@ -15,6 +19,11 @@ function isDefinitiveStartRejection(error: unknown) {
 }
 
 export default function PlayVsAiRoute() {
+  const { isGuest } = useAuth();
+  return isGuest ? <GameModeScreen isAiMode /> : <AuthenticatedPlayVsAiRoute />;
+}
+
+function AuthenticatedPlayVsAiRoute() {
   const router = useRouter();
   const requestId = useRef(newCoinGameRequestId());
   const startInFlight = useRef(false);
@@ -111,22 +120,25 @@ export default function PlayVsAiRoute() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#041E1A', paddingHorizontal: 28 }} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" />
-      {isStarting ? <ActivityIndicator size="large" color="#F4C76B" /> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={{ marginTop: 16, color: '#FFB3A7', fontSize: 16, fontWeight: '900', textAlign: 'center' }}>
-        {error}
-      </Text> : null}
-      {error ? (
-        <Pressable onPress={() => void startGame()} disabled={isStarting} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 13, borderRadius: 14, backgroundColor: '#F4C76B' }}>
-          <Text style={{ color: '#173A2D', fontWeight: '900' }}>Try Again</Text>
-        </Pressable>
-      ) : null}
-      {!isStarting ? (
-        <Pressable onPress={requestExitConfirmation} style={{ marginTop: 14, paddingHorizontal: 22, paddingVertical: 12 }}>
-          <Text style={{ color: '#B7C9BC', fontWeight: '800' }}>Back to Home</Text>
-        </Pressable>
-      ) : null}
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+      <StatusBar barStyle="dark-content" />
+      <HomeBackground />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 }}>
+        {isStarting ? <ActivityIndicator size="large" color="#A96832" /> : null}
+        {error ? <Text accessibilityLiveRegion="polite" style={{ marginTop: 16, color: '#A96832', fontSize: 16, fontWeight: '900', textAlign: 'center' }}>
+          {error}
+        </Text> : null}
+        {error ? (
+          <Pressable hapticFeedback="medium" onPress={() => void startGame()} disabled={isStarting} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 13, borderRadius: 14, backgroundColor: '#A96832' }}>
+            <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>Try Again</Text>
+          </Pressable>
+        ) : null}
+        {!isStarting ? (
+          <Pressable onPress={requestExitConfirmation} style={{ marginTop: 14, paddingHorizontal: 22, paddingVertical: 12 }}>
+            <Text style={{ color: '#8D8579', fontWeight: '800' }}>Back to Home</Text>
+          </Pressable>
+        ) : null}
+      </View>
       <ExitGameConfirmationModal
         visible={exitConfirmationVisible}
         isExiting={isExiting}

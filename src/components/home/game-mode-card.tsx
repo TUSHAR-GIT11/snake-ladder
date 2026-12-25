@@ -1,5 +1,6 @@
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useEffect } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -10,7 +11,6 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import { GameTheme } from '@/constants/game-theme';
 
 type GameModeCardProps = {
   index: number;
@@ -51,24 +51,28 @@ export function GameModeCard({
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`${title}. ${subtitle}`}
-        className="mb-3 min-h-[82px] flex-row items-center rounded-[28px] border border-[#F1DBA4]/20 px-3.5 py-3 shadow-lg shadow-black/10"
+        className="mb-3 min-h-[82px] flex-row items-center rounded-[28px] border border-[#D8C3A5] bg-white px-3.5 py-3"
         style={({ pressed }) => ({
-          opacity: pressed ? 0.88 : 1,
-          backgroundColor: 'rgba(13,64,56,0.38)',
-          borderWidth: 1.5,
+          backgroundColor: '#FFFFFF',
+          borderWidth: 1,
           transform: [{ scale: pressed ? 0.97 : 1 }],
+          shadowColor: '#A96832',
+          shadowOpacity: 0.13,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 6,
         })}
       >
-        <LinearGradient colors={iconColors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 48, width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1 }}>
-          <Icon size={22} color={GameTheme.text} strokeWidth={1.8} />
+        <LinearGradient colors={iconColors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 48, width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderColor: '#E7D7C3', borderWidth: 1 }}>
+          <Icon size={22} color="#FFFFFF" strokeWidth={1.8} />
         </LinearGradient>
         <View className="ml-3.5 flex-1">
-          <Text className="mb-1 text-[9px] font-bold tracking-[1.3px] text-[#E8C778]">{eyebrow}</Text>
-          <Text className="text-[15px] font-extrabold tracking-[-0.2px] text-[#FFF8E8]">{title}</Text>
-          <Text className="mt-0.5 text-[11px] text-[#AFC6B8]">{subtitle}</Text>
+          <Text className="mb-1 text-[9px] font-bold tracking-[1.3px] text-[#A96832]">{eyebrow}</Text>
+          <Text className="text-[15px] font-extrabold tracking-[-0.2px] text-[#241B14]">{title}</Text>
+          <Text className="mt-0.5 text-[11px] text-[#8D8579]">{subtitle}</Text>
         </View>
-        <View className="ml-2 h-8 w-8 items-center justify-center rounded-full bg-white/[0.04]">
-          <ChevronRight size={17} color="#D7C087" />
+        <View className="ml-2 h-8 w-8 items-center justify-center rounded-full border border-[#E7D7C3] bg-[#FBF4EA]">
+          <ChevronRight size={17} color="#A96832" />
         </View>
       </Pressable>
     </Animated.View>

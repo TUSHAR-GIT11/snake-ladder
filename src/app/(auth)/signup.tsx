@@ -1,18 +1,11 @@
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useEffect, useState } from 'react';
-import {
-  Alert,
-  Animated,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, Animated, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { HomeBackground } from '@/components/home/home-background';
+import { useAuth } from '@/contexts/auth-context';
 import { supabase } from '@/lib/supabase';
 import { normalizeReferralCode, validateReferralCode } from '@/services/referrals';
 import { registerPendingSignupBonus } from '@/services/signup-bonus';
@@ -75,13 +68,13 @@ function FormField({
 }: FieldProps) {
   return (
     <View className="mt-4">
-      <Text className="mb-2 ml-1 text-[11px] font-bold tracking-[1.3px] text-[#D4DFD5]">{label}</Text>
-      <View className="h-[54px] flex-row items-center rounded-2xl border border-white/10 bg-[#103B34] px-4">
+      <Text className="mb-2 ml-1 text-[11px] font-bold tracking-[1.3px] text-[#8D8579]">{label}</Text>
+      <View className="h-[54px] flex-row items-center rounded-2xl border border-[#E7D7C3] bg-white px-4">
         {icon}
         <TextInput
-          className="ml-3 flex-1 py-0 text-[14px] text-white"
+          className="ml-3 flex-1 py-0 text-[14px] text-[#241B14]"
           placeholder={placeholder}
-          placeholderTextColor="#718C7F"
+          placeholderTextColor="#8D8579"
           value={value}
           onChangeText={onChangeText}
           keyboardType={keyboardType}
@@ -101,6 +94,7 @@ function FormField({
 
 export default function SignupScreen() {
   const router = useRouter();
+  const { startGuestSession } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [referralCode, setReferralCode] = useState('');
@@ -199,8 +193,19 @@ export default function SignupScreen() {
     router.replace('/login');
   };
 
+  const continueAsGuest = async () => {
+    try {
+      await startGuestSession();
+      router.replace('/home');
+    } catch (error) {
+      Alert.alert('Could not start guest mode', error instanceof Error ? error.message : 'Please try again.');
+    }
+  };
+
   return (
-    <SafeAreaView className="flex-1 bg-[#082F2A]" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-[#FDF6ED]" edges={['top', 'bottom']}>
+      <StatusBar barStyle="dark-content" />
+      <HomeBackground />
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           className="flex-1"
@@ -215,8 +220,8 @@ export default function SignupScreen() {
           </View>
 
           <View className="mt-3 items-center">
-            <Text className="text-center text-[29px] font-black tracking-[-0.6px] text-[#FFF9E9]">Create account</Text>
-            <Text className="mt-1 text-center text-[14px] text-[#AFC6BA]">A little luck. A lot of good company.</Text>
+            <Text className="text-center text-[29px] font-black tracking-[-0.6px] text-[#241B14]">Create account</Text>
+            <Text className="mt-1 text-center text-[14px] text-[#8D8579]">A little luck. A lot of good company.</Text>
           </View>
 
           <View className="mt-5">
@@ -225,7 +230,7 @@ export default function SignupScreen() {
               placeholder="Your name"
               value={name}
               onChangeText={setName}
-              icon={<UserRound size={18} color="#9BB6A7" />}
+              icon={<UserRound size={18} color="#A96832" />}
               autoCapitalize="words"
               autoComplete="name"
               textContentType="name"
@@ -235,7 +240,7 @@ export default function SignupScreen() {
               placeholder="you@example.com"
               value={email}
               onChangeText={setEmail}
-              icon={<Mail size={18} color="#9BB6A7" />}
+              icon={<Mail size={18} color="#A96832" />}
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
@@ -246,7 +251,7 @@ export default function SignupScreen() {
               placeholder="Enter a friend's code"
               value={referralCode}
               onChangeText={setReferralCode}
-              icon={<UserRound size={18} color="#9BB6A7" />}
+              icon={<UserRound size={18} color="#A96832" />}
               autoCapitalize="none"
               maxLength={5}
             />
@@ -255,13 +260,13 @@ export default function SignupScreen() {
               placeholder="At least 8 characters"
               value={password}
               onChangeText={setPassword}
-              icon={<LockKeyhole size={18} color="#9BB6A7" />}
+              icon={<LockKeyhole size={18} color="#A96832" />}
               secureTextEntry={!showPassword}
               autoComplete="password-new"
               textContentType="newPassword"
               rightElement={(
                 <Pressable onPress={() => setShowPassword((current) => !current)} hitSlop={10} accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}>
-                  {showPassword ? <EyeOff size={18} color="#9BB6A7" /> : <Eye size={18} color="#9BB6A7" />}
+                  {showPassword ? <EyeOff size={18} color="#A96832" /> : <Eye size={18} color="#A96832" />}
                 </Pressable>
               )}
             />
@@ -270,31 +275,34 @@ export default function SignupScreen() {
               placeholder="Enter your password again"
               value={confirmPassword}
               onChangeText={setConfirmPassword}
-              icon={<LockKeyhole size={18} color="#9BB6A7" />}
+              icon={<LockKeyhole size={18} color="#A96832" />}
               secureTextEntry={!showConfirmPassword}
               autoComplete="password-new"
               textContentType="newPassword"
               onSubmitEditing={createAccount}
               rightElement={(
                 <Pressable onPress={() => setShowConfirmPassword((current) => !current)} hitSlop={10} accessibilityLabel={showConfirmPassword ? 'Hide password' : 'Show password'}>
-                  {showConfirmPassword ? <EyeOff size={18} color="#9BB6A7" /> : <Eye size={18} color="#9BB6A7" />}
+                  {showConfirmPassword ? <EyeOff size={18} color="#A96832" /> : <Eye size={18} color="#A96832" />}
                 </Pressable>
               )}
             />
           </View>
 
-          <Pressable onPress={createAccount} disabled={isSubmitting} className="mt-6 h-[56px] flex-row items-center justify-center rounded-2xl bg-[#F4C76B] shadow-lg shadow-black/20" style={({ pressed }) => ({ opacity: pressed || isSubmitting ? 0.7 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
-            <Text className="mr-2 text-[15px] font-extrabold tracking-[0.3px] text-[#173A2D]">{isSubmitting ? 'Creating account...' : 'Create account'}</Text>
-            <ArrowRight size={18} color="#173A2D" strokeWidth={2.5} />
+          <Pressable hapticFeedback="medium" onPress={createAccount} disabled={isSubmitting} className="mt-6 h-[56px] flex-row items-center justify-center rounded-2xl bg-[#A96832] shadow-lg shadow-[#A96832]/20" style={({ pressed }) => ({ opacity: pressed || isSubmitting ? 0.78 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
+            <Text className="mr-2 text-[15px] font-extrabold tracking-[0.3px] text-white">{isSubmitting ? 'Creating account...' : 'Create account'}</Text>
+            <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.5} />
+          </Pressable>
+
+          <Pressable onPress={() => void continueAsGuest()} className="mt-3 h-[52px] items-center justify-center rounded-2xl border border-[#D8C3A5] bg-white" accessibilityRole="button">
+            <Text className="text-[14px] font-extrabold text-[#A96832]">Play Offline as Guest</Text>
           </Pressable>
 
           <View className="mt-5 flex-row items-center justify-center">
-            <Text className="text-[13px] text-[#AFC2B5]">Already have an account? </Text>
+            <Text className="text-[13px] text-[#8D8579]">Already have an account? </Text>
             <Link href="/login" asChild>
-              <Pressable hitSlop={8}><Text className="text-[13px] font-bold text-[#F4C76B]">Sign in</Text></Pressable>
+              <Pressable hitSlop={8}><Text className="text-[13px] font-bold text-[#A96832]">Sign in</Text></Pressable>
             </Link>
           </View>
-          <Text className="mt-4 text-center text-[10px] leading-4 text-[#789184]">By creating an account, you agree to our <Text className="text-[#C4D1C6]">Terms</Text> and <Text className="text-[#C4D1C6]">Privacy Policy</Text>.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

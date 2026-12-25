@@ -1,6 +1,7 @@
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { SymbolView } from 'expo-symbols';
 import { PropsWithChildren, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Spacing } from '@/constants/theme';

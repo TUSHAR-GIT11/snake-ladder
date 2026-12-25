@@ -1,5 +1,6 @@
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useEffect } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CircleDollarSign } from 'lucide-react-native';
 import Svg, {
@@ -38,30 +39,30 @@ function SignupGiftArtwork() {
     >
       <Defs>
         <RadialGradient id="signupGiftGlow" cx="50%" cy="70%" rx="58%" ry="55%">
-          <Stop offset="0" stopColor="#FFE477" stopOpacity="0.5" />
-          <Stop offset="0.55" stopColor="#D69D2B" stopOpacity="0.19" />
-          <Stop offset="1" stopColor="#0A4C3D" stopOpacity="0" />
+          <Stop offset="0" stopColor="#D8C3A5" stopOpacity="0.5" />
+          <Stop offset="0.55" stopColor="#A96832" stopOpacity="0.12" />
+          <Stop offset="1" stopColor="#FDF6ED" stopOpacity="0" />
         </RadialGradient>
         <SvgLinearGradient id="signupBoxRed" x1="0%" y1="0%" x2="100%" y2="100%">
-          <Stop offset="0" stopColor="#FF5140" />
-          <Stop offset="0.55" stopColor="#E52A24" />
-          <Stop offset="1" stopColor="#B71920" />
+          <Stop offset="0" stopColor="#C58A5C" />
+          <Stop offset="0.55" stopColor="#A96832" />
+          <Stop offset="1" stopColor="#75451F" />
         </SvgLinearGradient>
         <SvgLinearGradient id="signupGold" x1="0%" y1="0%" x2="100%" y2="100%">
-          <Stop offset="0" stopColor="#FFF5A4" />
-          <Stop offset="0.38" stopColor="#FFD942" />
-          <Stop offset="0.72" stopColor="#F4A914" />
-          <Stop offset="1" stopColor="#C9750B" />
+          <Stop offset="0" stopColor="#FFFFFF" />
+          <Stop offset="0.38" stopColor="#FDF6ED" />
+          <Stop offset="0.72" stopColor="#D8C3A5" />
+          <Stop offset="1" stopColor="#A96832" />
         </SvgLinearGradient>
         <SvgLinearGradient id="signupLid" x1="0%" y1="0%" x2="0%" y2="100%">
-          <Stop offset="0" stopColor="#FF5C43" />
-          <Stop offset="1" stopColor="#C91E25" />
+          <Stop offset="0" stopColor="#C58A5C" />
+          <Stop offset="1" stopColor="#75451F" />
         </SvgLinearGradient>
       </Defs>
 
       <Ellipse cx="180" cy="153" rx="157" ry="76" fill="url(#signupGiftGlow)" />
       <Path d="M180 105 L40 16 M180 105 L91 0 M180 105 L139 0 M180 105 L222 0 M180 105 L278 5 M180 105 L335 25" stroke="#FFD95C" strokeOpacity="0.2" strokeWidth="3" />
-      <Ellipse cx="180" cy="198" rx="77" ry="10" fill="#001D17" fillOpacity="0.58" />
+      <Ellipse cx="180" cy="198" rx="77" ry="10" fill="#8D8579" fillOpacity="0.25" />
 
       <G>
         <Path d="M101 112 L180 132 L180 199 L108 181 Z" fill="#D92C25" stroke="#F59B31" strokeWidth="2" />
@@ -150,7 +151,7 @@ export function SignupBonusModal({ visible, onAwesome }: SignupBonusModalProps) 
       statusBarTranslucent
       onRequestClose={onAwesome}
     >
-      <View className="flex-1 items-center justify-center bg-[#020B09]/85 px-4 py-6">
+      <View className="flex-1 items-center justify-center bg-[#241B14]/45 px-4 py-6">
         <ScrollView
           className="w-full"
           style={{ flex: 1 }}
@@ -167,15 +168,15 @@ export function SignupBonusModal({ visible, onAwesome }: SignupBonusModalProps) 
             <View
               style={{
                 borderRadius: 30,
-                shadowColor: '#E9BD56',
-                shadowOpacity: 0.48,
+                shadowColor: '#A96832',
+                shadowOpacity: 0.18,
                 shadowRadius: 24,
                 shadowOffset: { width: 0, height: 0 },
                 elevation: 18,
               }}
             >
               <LinearGradient
-                colors={['#075345', '#063A32', '#042D28']}
+                colors={['#FFFFFF', '#FDF6ED', '#F8EFE4']}
                 locations={[0, 0.48, 1]}
                 start={{ x: 0.1, y: 0 }}
                 end={{ x: 0.9, y: 1 }}
@@ -183,8 +184,8 @@ export function SignupBonusModal({ visible, onAwesome }: SignupBonusModalProps) 
                   overflow: 'hidden',
                   alignItems: 'center',
                   borderRadius: 34,
-                  borderWidth: 2,
-                  borderColor: '#F7C747',
+                  borderWidth: 1,
+                  borderColor: '#D8C3A5',
                   paddingHorizontal: 24,
                   paddingTop: 12,
                   paddingBottom: 20,
@@ -211,9 +212,9 @@ export function SignupBonusModal({ visible, onAwesome }: SignupBonusModalProps) 
                   >
                     <Defs>
                       <SvgLinearGradient id="signupBanner" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <Stop offset="0" stopColor="#F84B37" />
-                        <Stop offset="0.55" stopColor="#E62F26" />
-                        <Stop offset="1" stopColor="#B51B20" />
+                      <Stop offset="0" stopColor="#C58A5C" />
+                        <Stop offset="0.55" stopColor="#A96832" />
+                        <Stop offset="1" stopColor="#75451F" />
                       </SvgLinearGradient>
                     </Defs>
                     <Path d="M37 18 L0 28 L18 51 L4 69 L48 57 Z" fill="#A91D20" />
@@ -226,12 +227,12 @@ export function SignupBonusModal({ visible, onAwesome }: SignupBonusModalProps) 
                     />
                     <Path d="M44 21 Q180 5 316 21" fill="none" stroke="#FF7551" strokeWidth="2" />
                   </Svg>
-                  <Text className="text-[23px] font-black tracking-[-0.5px] text-white">
+                    <Text className="text-[23px] font-black tracking-[-0.5px] text-[#241B14]">
                     🎉 Signup Bonus!
                   </Text>
                 </View>
 
-                <Text className="mt-2 text-center text-[16px] font-semibold text-[#F2F4EC]">
+                <Text className="mt-2 text-center text-[16px] font-semibold text-[#8D8579]">
                   Welcome to Snake &amp; Ladder! 🐍 🎲
                 </Text>
 
@@ -244,24 +245,24 @@ export function SignupBonusModal({ visible, onAwesome }: SignupBonusModalProps) 
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: 23,
-                    borderWidth: 2,
-                    borderColor: '#F6C84E',
-                    backgroundColor: 'rgba(0, 25, 21, 0.28)',
+                    borderWidth: 1,
+                    borderColor: '#D8C3A5',
+                    backgroundColor: '#FFFFFF',
                     paddingHorizontal: 8,
-                    shadowColor: '#FFD64D',
-                    shadowOpacity: 0.3,
+                    shadowColor: '#A96832',
+                    shadowOpacity: 0.12,
                     shadowRadius: 10,
                   }}
                 >
-                  <View className="mr-2.5 h-[48px] w-[48px] items-center justify-center rounded-full border-2 border-[#FFF3A1] bg-[#F8B91E]">
-                    <CircleDollarSign size={35} color="#FFF38D" strokeWidth={2} />
+                  <View className="mr-2.5 h-[48px] w-[48px] items-center justify-center rounded-full border border-[#D8C3A5] bg-[#FDF6ED]">
+                    <CircleDollarSign size={35} color="#A96832" strokeWidth={2} />
                   </View>
-                  <Text className="text-[32px] font-black tracking-[-1px] text-[#FFD633]">
+                  <Text className="text-[32px] font-black tracking-[-1px] text-[#A96832]">
                     +100 Coins
                   </Text>
                 </View>
 
-                <Text className="mt-3 max-w-[290px] text-center text-[16px] leading-[23px] text-[#F2F4EC]">
+                <Text className="mt-3 max-w-[290px] text-center text-[16px] leading-[23px] text-[#8D8579]">
                   100 coins have been added to your wallet!
                 </Text>
 
@@ -269,21 +270,21 @@ export function SignupBonusModal({ visible, onAwesome }: SignupBonusModalProps) 
                   onPress={onAwesome}
                   accessibilityRole="button"
                   accessibilityLabel="Awesome! Go to Home"
-                  className="mt-4 w-[86%] overflow-hidden rounded-full border-2 border-[#FFF17A]"
+                  className="mt-4 w-[86%] overflow-hidden rounded-full border border-[#A96832]"
                   style={({ pressed }) => ({
                     opacity: pressed ? 0.9 : 1,
                     transform: [{ scale: pressed ? 0.98 : 1 }],
                   })}
                 >
                   <LinearGradient
-                    colors={['#FFE55C', '#FFC21F', '#F3A80D']}
+                    colors={['#A96832', '#A96832', '#8F5429']}
                     locations={[0, 0.55, 1]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 0, y: 1 }}
                     className="h-[84px] flex-row items-center justify-center"
                   >
                     <Text
-                      className="text-center text-[22px] font-black tracking-[0.2px] text-[#5A3017]"
+                      className="text-center text-[22px] font-black tracking-[0.2px] text-white"
                       numberOfLines={1}
                       adjustsFontSizeToFit
                     >

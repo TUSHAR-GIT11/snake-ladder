@@ -9,8 +9,10 @@ import { ReferralRewardController } from '@/components/referrals/referral-reward
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
 import { CoinWalletProvider } from '@/contexts/coin-wallet-context';
 import { hasUnshownSignupBonus } from '@/services/signup-bonus';
+import { loadVibrationPreference } from '@/lib/haptics';
 
 SplashScreen.preventAutoHideAsync();
+void loadVibrationPreference();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -37,7 +39,7 @@ export default function RootLayout() {
 }
 
 function AuthNavigator() {
-  const { user, loading } = useAuth();
+  const { user, isGuest, loading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
   const routeGroup = segments[0];
@@ -56,7 +58,9 @@ function AuthNavigator() {
           console.error('[signup-bonus] Could not check pending signup bonus', error);
         }
         if (active) router.replace('/home');
-      } else if (segments.length > 0 && routeGroup !== '(auth)' && !user) {
+      } else if (routeGroup === '(auth)' && isGuest) {
+        return;
+      } else if (segments.length > 0 && routeGroup !== '(auth)' && !user && !isGuest) {
         router.replace('/login');
       }
     };
@@ -65,7 +69,7 @@ function AuthNavigator() {
     return () => {
       active = false;
     };
-  }, [loading, routeGroup, routeName, router, segments.length, user]);
+  }, [isGuest, loading, routeGroup, routeName, router, segments.length, user]);
 
   if (loading) return <View className="flex-1 items-center justify-center bg-[#031C19]"><ActivityIndicator color="#F4C76B" /></View>;
   return <Stack screenOptions={{ headerShown: false }} />;

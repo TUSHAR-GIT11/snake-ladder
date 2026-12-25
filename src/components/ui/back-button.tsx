@@ -1,4 +1,6 @@
-import { Pressable, View } from 'react-native';
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
+
+import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft } from 'lucide-react-native';
 
 type BackButtonProps = {
@@ -24,9 +26,6 @@ export function BackButton({
       style={{
         width: 40,
         height: 40,
-        borderWidth: 1,
-        borderColor: 'rgba(244,199,107,0.32)',
-        backgroundColor: 'rgba(18,79,68,0.78)',
         shadowColor: '#000',
         shadowOpacity: 0.35,
         shadowRadius: 5,
@@ -34,7 +33,23 @@ export function BackButton({
         elevation: 5,
       }}
     >
-      <ArrowLeft size={24} color="#FFF8E8" strokeWidth={2.4} />
+      <LinearGradient
+        colors={['#C98A43', '#A96832', '#8C5535']}
+        locations={[0, 0.62, 1]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          width: 40,
+          height: 40,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 20,
+          borderWidth: 1,
+          borderColor: '#D7B493',
+        }}
+      >
+        <ArrowLeft size={24} color="#FFFFFF" strokeWidth={2.4} />
+      </LinearGradient>
     </Pressable>
   );
 }

@@ -1,15 +1,18 @@
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Pressable, StatusBar, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, BackHandler, StatusBar, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Coins } from 'lucide-react-native';
 import { AnimatedDice, DICE_SPIN_DURATION_MS } from '@/components/game/animated-dice';
 import { FriendsBoard } from '@/components/game/friends-board';
 import { GamePlayerCards, GameStatusPanel } from '@/components/game/game-mode-screen';
+import { HomeBackground } from '@/components/home/home-background';
 import { ExitGameConfirmationModal } from '@/components/modals/exit-game-confirmation-modal';
 import { WinnerPanel } from '@/components/game/winner-panel';
 import { useAuth } from '@/contexts/auth-context';
 import { useCoinWallet } from '@/contexts/coin-wallet-context';
+import { triggerHaptic } from '@/lib/haptics';
 import {
   PLAYER_COLORS,
   TOKEN_SPECIAL_MOVE_DURATION_MS,
@@ -26,6 +29,7 @@ import {
   rollCoinGame,
   type CoinGameState,
 } from '@/services/coin-games';
+import { playDiceRollSound } from '@/lib/dice-sound';
 
 const AI_TURN_DELAY_MS = 850;
 
@@ -69,6 +73,8 @@ export function ServerCoinGameScreen({
   const terminalState = useRef(false);
   const exitRequested = useRef(false);
   const exitInFlight = useRef(false);
+  const initializedTurnNumber = useRef<number | null>(null);
+  const playedTurnNumbers = useRef<Set<number>>(new Set());
   const shouldInterceptBack = !game || game.status === 'active' || game.status === 'waiting';
 
   const requestExitConfirmation = useCallback(() => {
@@ -118,6 +124,31 @@ export function ServerCoinGameScreen({
       clearInterval(interval);
     };
   }, [refreshGame]);
+
+  useEffect(() => {
+    if (!game) return;
+
+    if (initializedTurnNumber.current === null) {
+      initializedTurnNumber.current = game.turn_number;
+      for (const turn of game.recent_turns) {
+        playedTurnNumbers.current.add(turn.turn_number);
+      }
+      return;
+    }
+
+    const newTurns = game.recent_turns
+      .filter((turn) => turn.turn_number > initializedTurnNumber.current!)
+      .sort((left, right) => left.turn_number - right.turn_number);
+
+    for (const turn of newTurns) {
+      if (playedTurnNumbers.current.has(turn.turn_number)) continue;
+      playedTurnNumbers.current.add(turn.turn_number);
+      void playDiceRollSound();
+    }
+    if (game.turn_number > initializedTurnNumber.current) {
+      initializedTurnNumber.current = game.turn_number;
+    }
+  }, [game]);
 
   useEffect(() => {
     if (!shouldInterceptBack) return;
@@ -182,6 +213,10 @@ export function ServerCoinGameScreen({
           setAnimationSeat(turn.player_seat);
           setAnimationDice(turn.dice_roll);
           setDiceRollKey((key) => key + 1);
+          if (!playedTurnNumbers.current.has(turn.turn_number)) {
+            playedTurnNumbers.current.add(turn.turn_number);
+            void playDiceRollSound();
+          }
           setDisplayPositions((positions) => ({
             ...positions,
             [turn.player_seat]: turn.from_position,
@@ -228,6 +263,7 @@ export function ServerCoinGameScreen({
       }
     } catch (error) {
       if (!exitRequested.current) {
+        void triggerHaptic('error');
         setActionError(error instanceof Error ? error.message : 'Could not submit your move.');
         setDisplayPositions(null);
         setAnimationSeat(null);
@@ -264,6 +300,7 @@ export function ServerCoinGameScreen({
       onExit();
     } catch (error) {
       exitRequested.current = false;
+      void triggerHaptic('error');
       setExitError(error instanceof Error ? error.message : 'Could not exit the game. Please try again.');
       setIsRolling(false);
       setDisplayPositions(null);
@@ -279,8 +316,9 @@ export function ServerCoinGameScreen({
 
   if (game?.status === 'completed' && placements.length > 0) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#041E1A' }} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" />
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+        <StatusBar barStyle="dark-content" />
+        <HomeBackground />
         <WinnerPanel
           winner={placements[0]}
           placements={placements}
@@ -296,6 +334,11 @@ export function ServerCoinGameScreen({
           coinReward={game.coin_reward}
           coinBalance={balance}
           showUnverifiedRewardsNotice={false}
+          aiMode={game.game_mode === 'ai'}
+          aiHumanWon={
+            game.game_mode === 'ai'
+              && placements[0]?.id === (game.players.find((player) => player.user_id === userId)?.seat ?? 0) - 1
+          }
         />
       </SafeAreaView>
     );
@@ -303,12 +346,13 @@ export function ServerCoinGameScreen({
 
   if (game?.status === 'cancelled') {
     return (
-      <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#041E1A', padding: 28 }} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" />
-        <Text style={{ color: '#FFF8E8', fontSize: 20, fontWeight: '900', textAlign: 'center' }}>
+      <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF6ED', padding: 28 }} edges={['top', 'bottom']}>
+        <StatusBar barStyle="dark-content" />
+        <HomeBackground />
+        <Text style={{ color: '#241B14', fontSize: 20, fontWeight: '900', textAlign: 'center' }}>
           {game.started_at ? 'This game ended when a player left.' : 'This room was cancelled.'}
         </Text>
-        <Text style={{ marginTop: 8, color: '#B7C9BC', textAlign: 'center' }}>
+        <Text style={{ marginTop: 8, color: '#8D8579', textAlign: 'center' }}>
           {game.started_at
             ? 'Incomplete games are not saved as completed and do not award coins.'
             : 'The 30-coin room creation fee is non-refundable.'}
@@ -327,10 +371,11 @@ export function ServerCoinGameScreen({
 
   if (!game && isLoading) {
     return (
-      <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#041E1A' }} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" />
-        <ActivityIndicator size="large" color="#F4C76B" />
-        {!hideLoadingMessage ? <Text style={{ marginTop: 14, color: '#FFF8E8', fontWeight: '800' }}>Syncing server game…</Text> : null}
+      <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+        <StatusBar barStyle="dark-content" />
+        <HomeBackground />
+        <ActivityIndicator size="large" color="#A96832" />
+        {!hideLoadingMessage ? <Text style={{ marginTop: 14, color: '#241B14', fontWeight: '800' }}>Syncing server game…</Text> : null}
         <ExitGameConfirmationModal
           visible={exitConfirmationVisible}
           isExiting={isExiting}
@@ -344,9 +389,10 @@ export function ServerCoinGameScreen({
 
   if (!game) {
     return (
-      <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#041E1A', padding: 28 }} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" />
-        <Text style={{ color: '#FFF8E8', fontSize: 17, fontWeight: '900', textAlign: 'center' }}>
+      <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF6ED', padding: 28 }} edges={['top', 'bottom']}>
+        <StatusBar barStyle="dark-content" />
+        <HomeBackground />
+        <Text style={{ color: '#241B14', fontSize: 17, fontWeight: '900', textAlign: 'center' }}>
           {loadError ?? 'This game is unavailable.'}
         </Text>
         <Pressable onPress={requestExitConfirmation} style={{ marginTop: 20, paddingHorizontal: 24, paddingVertical: 13, borderRadius: 14, backgroundColor: '#F4C76B' }}>
@@ -389,16 +435,17 @@ export function ServerCoinGameScreen({
   }));
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#041E1A' }} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+      <StatusBar barStyle="dark-content" />
+      <HomeBackground />
       <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: isWaiting ? 14 : 12, paddingBottom: isWaiting ? 14 : 5 }}>
         {isWaiting ? (
           <View style={{ height: 58, flexDirection: 'row', alignItems: 'center' }}>
-            <Pressable onPress={requestExitConfirmation} accessibilityRole="button" accessibilityLabel="Go back" style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.08)' }}>
-              <ArrowLeft size={20} color="#FFF8E8" />
+            <Pressable onPress={requestExitConfirmation} accessibilityRole="button" accessibilityLabel="Go back" style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, borderWidth: 1, borderColor: '#D7B493', backgroundColor: '#A96832' }}>
+              <ArrowLeft size={20} color="#FFFFFF" />
             </Pressable>
             <View style={{ flex: 1, alignItems: 'center', marginRight: 42 }}>
-              <Text style={{ color: '#FFF8E8', fontSize: 17, fontWeight: '900' }}>
+              <Text style={{ color: '#241B14', fontSize: 17, fontWeight: '900' }}>
                 {`Room ${game.room_code ?? ''}`}
               </Text>
             </View>
@@ -422,17 +469,17 @@ export function ServerCoinGameScreen({
 
         {isWaiting ? (
           <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 18 }}>
-            <Text style={{ color: '#F4C76B', fontSize: 11, fontWeight: '900', letterSpacing: 2, textAlign: 'center' }}>ROOM LOBBY</Text>
-            <Text style={{ marginTop: 9, color: '#FFF8E8', fontSize: 26, fontWeight: '900', textAlign: 'center' }}>
+            <Text style={{ color: '#A96832', fontSize: 11, fontWeight: '900', letterSpacing: 2, textAlign: 'center' }}>ROOM LOBBY</Text>
+            <Text style={{ marginTop: 9, color: '#241B14', fontSize: 26, fontWeight: '900', textAlign: 'center' }}>
               {game.players.length} / {game.player_limit} players joined
             </Text>
-            <Text style={{ marginTop: 8, color: '#B7C9BC', fontSize: 13, lineHeight: 19, textAlign: 'center' }}>
+            <Text style={{ marginTop: 8, color: '#8D8579', fontSize: 13, lineHeight: 19, textAlign: 'center' }}>
               The host will start the game when every seat is filled.
             </Text>
             {game.players.map((player) => (
-              <View key={player.seat} style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: 1, borderColor: 'rgba(244,199,107,0.25)', backgroundColor: 'rgba(255,255,255,0.04)', padding: 13 }}>
+              <View key={player.seat} style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: 1, borderColor: '#E7D7C3', backgroundColor: '#FFFFFF', padding: 13 }}>
                 <View style={{ width: 11, height: 11, marginRight: 10, borderRadius: 6, backgroundColor: player.player_color }} />
-                <Text style={{ color: '#FFF8E8', fontWeight: '800' }}>{player.player_name}</Text>
+                <Text style={{ color: '#241B14', fontWeight: '800' }}>{player.player_name}</Text>
               </View>
             ))}
             {loadError ? <Text style={{ marginTop: 14, color: '#FFB3A7', textAlign: 'center' }}>{loadError}</Text> : null}
@@ -456,6 +503,7 @@ export function ServerCoinGameScreen({
               <View style={{ position: 'absolute', bottom: 11, width: 92, height: 15, borderRadius: 50, backgroundColor: 'rgba(2,19,16,0.72)', borderWidth: 1, borderColor: 'rgba(222,196,129,0.32)' }} />
               <View style={{ position: 'absolute', bottom: 13, width: 76, height: 12, borderRadius: 50, backgroundColor: 'rgba(83,156,102,0.7)', shadowColor: '#7FC96A', shadowOpacity: 0.85, shadowRadius: 8, elevation: 4 }} />
               <Pressable
+                hapticFeedback="medium"
                 onPress={() => void roll()}
                 disabled={!isMyTurn || isRolling || game.status !== 'active'}
                 accessibilityRole="button"

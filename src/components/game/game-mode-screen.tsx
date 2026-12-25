@@ -1,15 +1,6 @@
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  BackHandler,
-  Pressable,
-  ScrollView,
-  StatusBar,
-  Text,
-  TextInput,
-  View,
-  type LayoutChangeEvent,
-} from 'react-native';
+import { Alert, BackHandler, ScrollView, StatusBar, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,6 +33,7 @@ import {
   type Player,
 } from '@/lib/game/friends-game';
 import { saveGameResult } from '@/services/game-results';
+import { playDiceRollSound } from '@/lib/dice-sound';
 
 const AVATAR_COLORS = ['#55B6FA', '#F34243', '#3FCB6E', '#FFC229'];
 const AI_TURN_DELAY_MS = 850;
@@ -73,16 +65,16 @@ function GameBackdrop() {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}>
       <LinearGradient
-        colors={['#0A342C', '#062820', '#031B18']}
+        colors={['#FAF4EA', '#FDF6ED', '#F5E8D5']}
         locations={[0, 0.52, 1]}
         start={{ x: 0.1, y: 0 }}
         end={{ x: 0.9, y: 1 }}
         style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
       />
-      <View style={{ position: 'absolute', top: '9%', right: -140, width: 340, height: 340, borderRadius: 170, backgroundColor: 'rgba(42,128,91,0.12)' }} />
-      <View style={{ position: 'absolute', bottom: '5%', left: -150, width: 330, height: 330, borderRadius: 165, backgroundColor: 'rgba(23,105,78,0.12)' }} />
+      <View style={{ position: 'absolute', top: '9%', right: -140, width: 340, height: 340, borderRadius: 170, backgroundColor: 'rgba(169,104,50,0.05)' }} />
+      <View style={{ position: 'absolute', bottom: '5%', left: -150, width: 330, height: 330, borderRadius: 165, backgroundColor: 'rgba(231,215,195,0.22)' }} />
       <LinearGradient
-        colors={['rgba(244,199,107,0.07)', 'rgba(244,199,107,0)']}
+        colors={['rgba(169,104,50,0.04)', 'rgba(169,104,50,0)']}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '34%' }}
@@ -218,7 +210,7 @@ export function GameStatusPanel({
   return (
     <View style={{ marginTop: 8, marginBottom: 8 }}>
       <View style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ position: 'absolute', left: -6 }}>
+        <View style={{ position: 'absolute', left: 8 }}>
           <BackButton onPress={onBack} accessibilityLabel="Go back" />
         </View>
         <View
@@ -232,17 +224,17 @@ export function GameStatusPanel({
             paddingHorizontal: 8,
             borderRadius: 16,
             borderWidth: 1,
-            borderColor: 'rgba(244,199,107,0.42)',
-            backgroundColor: '#0A342E',
+            borderColor: '#E7D7C3',
+            backgroundColor: '#FFFFFF',
           }}
         >
-          <Coins size={14} color="#F4C76B" />
-          <Text style={{ marginLeft: 4, color: '#FFF8E8', fontSize: 10, fontWeight: '900' }}>
+          <Coins size={14} color="#A96832" />
+          <Text style={{ marginLeft: 4, color: '#241B14', fontSize: 10, fontWeight: '900' }}>
             {coinBalance === null ? '--' : coinBalance.toLocaleString()}
           </Text>
         </View>
         <LinearGradient
-          colors={['rgba(24,78,62,0.96)', 'rgba(7,43,36,0.96)']}
+          colors={['#FFFFFF', '#FFFDFC']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{
@@ -252,7 +244,7 @@ export function GameStatusPanel({
             paddingHorizontal: 15,
             borderRadius: 22,
             borderWidth: 1,
-            borderColor: 'rgba(244,199,107,0.42)',
+            borderColor: '#E7D7C3',
             shadowColor: '#000',
             shadowOpacity: 0.3,
             shadowRadius: 7,
@@ -260,8 +252,8 @@ export function GameStatusPanel({
             elevation: 5,
           }}
         >
-          {isAiMode ? <Bot size={17} color="#F4C76B" strokeWidth={2.5} /> : <UsersRound size={17} color="#F4C76B" strokeWidth={2.5} />}
-          <Text style={{ marginLeft: 8, color: '#FFF8E8', fontSize: 15, fontWeight: '900', letterSpacing: 0.1 }}>
+          {isAiMode ? <Bot size={17} color="#A96832" strokeWidth={2.5} /> : <UsersRound size={17} color="#A96832" strokeWidth={2.5} />}
+          <Text style={{ marginLeft: 8, color: '#241B14', fontSize: 15, fontWeight: '900', letterSpacing: 0.1 }}>
             {title ?? (isAiMode ? 'Play vs AI' : 'Play with Friends')}
           </Text>
         </LinearGradient>
@@ -278,9 +270,9 @@ export function GameStatusPanel({
               bottom: 0,
               height: 52,
               borderRadius: 16,
-              backgroundColor: '#735C30',
+              backgroundColor: '#E7D7C3',
               borderWidth: 1,
-              borderColor: 'rgba(244,199,107,0.42)',
+              borderColor: '#D8C3A5',
             }}
           />
           <Animated.View
@@ -297,7 +289,7 @@ export function GameStatusPanel({
             ]}
           >
             <LinearGradient
-              colors={['#125240', '#0A382F', '#082D27']}
+              colors={['#FFFFFF', '#FFFDFC']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={{
@@ -307,7 +299,7 @@ export function GameStatusPanel({
                 paddingHorizontal: 12,
                 borderRadius: 16,
                 borderWidth: 1.2,
-                borderColor: 'rgba(244,199,107,0.58)',
+                borderColor: '#D8C3A5',
               }}
             >
               <View
@@ -318,9 +310,9 @@ export function GameStatusPanel({
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: 10,
-                  backgroundColor: 'rgba(255,248,232,0.12)',
+                  backgroundColor: '#FBF4EA',
                   borderWidth: 1,
-                  borderColor: 'rgba(255,248,232,0.25)',
+                  borderColor: '#E7D7C3',
                 }}
               >
                 <View
@@ -328,10 +320,10 @@ export function GameStatusPanel({
                     width: 10,
                     height: 10,
                     borderRadius: 5,
-                    backgroundColor: currentPlayer?.color ?? '#F4C76B',
+                    backgroundColor: currentPlayer?.color ?? '#A96832',
                     borderWidth: 1,
-                    borderColor: '#FFF8E8',
-                    shadowColor: currentPlayer?.color ?? '#F4C76B',
+                    borderColor: '#FFFFFF',
+                    shadowColor: currentPlayer?.color ?? '#A96832',
                     shadowOpacity: 0.9,
                     shadowRadius: 4,
                     elevation: 3,
@@ -339,14 +331,14 @@ export function GameStatusPanel({
                 />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ color: '#B9D2C4', fontSize: 8, fontWeight: '900', letterSpacing: 0.85 }}>
+                <Text style={{ color: '#8D8579', fontSize: 8, fontWeight: '900', letterSpacing: 0.85 }}>
                   CURRENT TURN
                 </Text>
-                <Text numberOfLines={1} style={{ marginTop: 2, color: '#FFF8E8', fontSize: 12, fontWeight: '900' }}>
+                <Text numberOfLines={1} style={{ marginTop: 2, color: '#241B14', fontSize: 12, fontWeight: '900' }}>
                   {isAiTurn ? 'AI is thinking…' : currentPlayer?.name}
                 </Text>
               </View>
-              <View style={{ width: 3, height: 27, marginLeft: 5, borderRadius: 2, backgroundColor: '#F4C76B', opacity: 0.8 }} />
+              <View style={{ width: 3, height: 27, marginLeft: 5, borderRadius: 2, backgroundColor: '#A96832', opacity: 0.8 }} />
             </LinearGradient>
           </Animated.View>
         </View>
@@ -361,13 +353,13 @@ export function GameStatusPanel({
               bottom: 0,
               height: 52,
               borderRadius: 16,
-              backgroundColor: '#67532D',
+              backgroundColor: '#E7D7C3',
               borderWidth: 1,
-              borderColor: 'rgba(244,199,107,0.3)',
+              borderColor: '#D8C3A5',
             }}
           />
           <LinearGradient
-            colors={['#125240', '#0A382F', '#082D27']}
+            colors={['#FFFFFF', '#FFFDFC']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{
@@ -379,7 +371,7 @@ export function GameStatusPanel({
               paddingHorizontal: 8,
               borderRadius: 16,
               borderWidth: 1.2,
-              borderColor: 'rgba(244,199,107,0.36)',
+              borderColor: '#D8C3A5',
               shadowColor: '#000',
               shadowOpacity: 0.22,
               shadowRadius: 7,
@@ -396,24 +388,24 @@ export function GameStatusPanel({
                   justifyContent: 'center',
                   marginRight: 8,
                   borderRadius: 9,
-                  backgroundColor: 'rgba(244,199,107,0.12)',
+                  backgroundColor: '#FBF4EA',
                   borderWidth: 1,
-                  borderColor: 'rgba(244,199,107,0.25)',
+                  borderColor: '#E7D7C3',
                 },
                 diceIconStyle,
               ]}
             >
-              <Dices size={18} color="#F4C76B" strokeWidth={2.2} />
+              <Dices size={18} color="#A96832" strokeWidth={2.2} />
             </Animated.View>
             <View style={{ flexShrink: 1 }}>
-              <Text numberOfLines={1} style={{ color: '#FFF8E8', fontSize: 10, fontWeight: '900' }}>
+              <Text numberOfLines={1} style={{ color: '#241B14', fontSize: 10, fontWeight: '900' }}>
                 Roll the dice
               </Text>
-              <Text numberOfLines={1} style={{ marginTop: 2, color: '#B9D2C4', fontSize: 8, fontWeight: '700' }}>
+              <Text numberOfLines={1} style={{ marginTop: 2, color: '#8D8579', fontSize: 8, fontWeight: '700' }}>
                 to make a move
               </Text>
             </View>
-            <View style={{ width: 5, height: 5, marginLeft: 7, borderRadius: 3, backgroundColor: '#F4C76B', opacity: 0.9 }} />
+            <View style={{ width: 5, height: 5, marginLeft: 7, borderRadius: 3, backgroundColor: '#A96832', opacity: 0.9 }} />
           </LinearGradient>
         </View>
       </View>
@@ -438,7 +430,7 @@ export function GamePlayerCards({
         return (
           <LinearGradient
             key={player.id}
-            colors={active ? ['#0F5260', '#082F3A'] : ['#173B32', '#0A261F']}
+            colors={active ? ['#FFF8EE', '#F8E8D3'] : ['#FFFFFF', '#FFFDFC']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{
@@ -448,30 +440,30 @@ export function GamePlayerCards({
               paddingBottom: 5,
               borderRadius: 14,
               borderWidth: active ? 1.5 : 1,
-              borderColor: active ? '#54C6E8' : 'rgba(226,194,118,0.28)',
+              borderColor: active ? '#A96832' : '#E7D7C3',
               justifyContent: 'center',
-              shadowColor: active ? '#2EBCD9' : '#000',
-              shadowOpacity: active ? 0.22 : 0.16,
+              shadowColor: '#A96832',
+              shadowOpacity: active ? 0.16 : 0.08,
               shadowRadius: active ? 8 : 4,
               shadowOffset: { width: 0, height: 3 },
               elevation: active ? 4 : 2,
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-              <View style={{ width: 11, height: 11, marginRight: 5, borderRadius: 6, backgroundColor: player.color, borderWidth: 1.2, borderColor: '#FFF8E8', shadowColor: player.color, shadowOpacity: 0.65, shadowRadius: 3, elevation: 2 }} />
-              <Text numberOfLines={1} style={{ flexShrink: 1, color: '#FFF8E8', fontSize: 11, fontWeight: '900' }}>
+              <View style={{ width: 11, height: 11, marginRight: 5, borderRadius: 6, backgroundColor: player.color, borderWidth: 1.2, borderColor: '#FFFFFF', shadowColor: player.color, shadowOpacity: 0.65, shadowRadius: 3, elevation: 2 }} />
+              <Text numberOfLines={1} style={{ flexShrink: 1, color: '#241B14', fontSize: 11, fontWeight: '900' }}>
                 {player.name}
               </Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', marginTop: 2 }}>
-              <Text style={{ color: active ? '#A7D7DC' : '#9FB7A8', fontSize: 7, fontWeight: '900', letterSpacing: 0.8 }}>
+              <Text style={{ color: '#8D8579', fontSize: 7, fontWeight: '900', letterSpacing: 0.8 }}>
                 {placement >= 0 ? `${placement + 1}${placement === 0 ? 'ST' : placement === 1 ? 'ND' : placement === 2 ? 'RD' : 'TH'}` : 'POS'}
               </Text>
-              <Text style={{ marginLeft: 4, color: active ? '#FFF1B6' : '#E5D9B6', fontSize: 10, fontWeight: '900' }}>
+              <Text style={{ marginLeft: 4, color: '#A96832', fontSize: 10, fontWeight: '900' }}>
                 {String(player.position).padStart(2, '0')}
               </Text>
             </View>
-            <View style={{ position: 'absolute', left: 8, right: 8, bottom: 4, height: 2, borderRadius: 2, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.12)' }}>
+            <View style={{ position: 'absolute', left: 8, right: 8, bottom: 4, height: 2, borderRadius: 2, overflow: 'hidden', backgroundColor: '#EDE2D2' }}>
               <View style={{ width: `${player.position}%`, height: '100%', borderRadius: 2, backgroundColor: player.color }} />
             </View>
           </LinearGradient>
@@ -487,7 +479,7 @@ export function GameModeScreen({
   isAiMode: boolean;
 }) {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const { balance: coinBalance, refreshBalance } = useCoinWallet();
   const [playerCount, setPlayerCount] = useState(isAiMode ? 2 : 4);
   const [names, setNames] = useState(['', '', '', '']);
@@ -526,7 +518,7 @@ export function GameModeScreen({
   };
 
   const startGame = useCallback(async () => {
-    if (isAiMode) {
+    if (isAiMode && !isGuest) {
       try {
         const balance = await refreshBalance();
         if (balance < AI_MINIMUM_BALANCE) {
@@ -575,13 +567,13 @@ export function GameModeScreen({
     setSaveStatus('saving');
     setSaveError(null);
     setStarted(true);
-  }, [isAiMode, names, playerCount, refreshBalance, router]);
+  }, [isAiMode, isGuest, names, playerCount, refreshBalance, router]);
 
   useEffect(() => {
-    if (!isAiMode || !user?.id || aiStartChecked.current) return;
+    if (!isAiMode || (!user?.id && !isGuest) || aiStartChecked.current) return;
     aiStartChecked.current = true;
     void startGame();
-  }, [isAiMode, startGame, user?.id]);
+  }, [isAiMode, isGuest, startGame, user?.id]);
 
   const rollDice = useCallback(async () => {
     if (!players.length || placements.length >= players.length - 1 || movementLock.current) return;
@@ -596,6 +588,7 @@ export function GameModeScreen({
 
       // Both human and AI turns use the same uniform 1–6 die roll.
       const roll = Math.floor(Math.random() * 6) + 1;
+      void playDiceRollSound();
       setDice(roll);
       setRollKey((key) => key + 1);
 
@@ -706,6 +699,13 @@ export function GameModeScreen({
     const startedAtMs = matchStartedAt.current;
     matchCompletedAt.current = completedAt;
 
+    if (isGuest) {
+      saveAttempted.current = true;
+      setSaveStatus('saved');
+      setSaveError(null);
+      return;
+    }
+
     if (!user?.id || startedAtMs === null) {
       setSaveStatus('error');
       setSaveError(startedAtMs === null
@@ -740,7 +740,7 @@ export function GameModeScreen({
       setSaveStatus('error');
       setSaveError(getSaveErrorMessage(error));
     }
-  }, [clientMatchId, finalPlacements, isAiMode, matchIsOver, refreshBalance, user]);
+  }, [clientMatchId, finalPlacements, isAiMode, isGuest, matchIsOver, refreshBalance, user]);
 
   useEffect(() => {
     if (!matchIsOver) return;
@@ -752,8 +752,8 @@ export function GameModeScreen({
 
   if (matchIsOver) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#041E1A' }} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" />
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+        <StatusBar barStyle="dark-content" />
         <WinnerPanel
           winner={finalPlacements[0]}
           placements={finalPlacements}
@@ -763,6 +763,9 @@ export function GameModeScreen({
           onPlayAgain={() => void startGame()}
           onHome={() => router.replace('/home')}
           coinBalance={coinBalance}
+          guestMode={isGuest}
+          aiMode={isAiMode}
+          aiHumanWon={isAiMode ? finalPlacements[0]?.id === 0 : false}
         />
       </SafeAreaView>
     );
@@ -770,9 +773,9 @@ export function GameModeScreen({
 
   if (isAiMode && !started) {
     return (
-      <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#041E1A' }} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" />
-        <Text style={{ color: '#FFF8E8', fontSize: 17, fontWeight: '900' }}>Checking coin balance…</Text>
+      <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+        <StatusBar barStyle="dark-content" />
+        <Text style={{ color: '#241B14', fontSize: 17, fontWeight: '900' }}>Checking coin balance…</Text>
       </SafeAreaView>
     );
   }
@@ -780,8 +783,8 @@ export function GameModeScreen({
   if (started) {
     const currentPlayer = players[currentTurn];
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#041E1A' }} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" />
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+        <StatusBar barStyle="dark-content" />
         <GameBackdrop />
         <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 12, paddingBottom: 5 }}>
           <GameStatusPanel
@@ -805,6 +808,7 @@ export function GameModeScreen({
             <View style={{ position: 'absolute', bottom: 11, width: 92, height: 15, borderRadius: 50, backgroundColor: 'rgba(2,19,16,0.72)', borderWidth: 1, borderColor: 'rgba(222,196,129,0.32)' }} />
             <View style={{ position: 'absolute', bottom: 13, width: 76, height: 12, borderRadius: 50, backgroundColor: 'rgba(83,156,102,0.7)', shadowColor: '#7FC96A', shadowOpacity: 0.85, shadowRadius: 8, elevation: 4 }} />
             <Pressable
+              hapticFeedback="medium"
               onPress={rollDice}
               disabled={isMoving || (isAiMode && currentTurn !== 0)}
               accessibilityRole="button"
@@ -834,8 +838,8 @@ export function GameModeScreen({
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#041E1A' }} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+      <StatusBar barStyle="dark-content" />
       <HomeBackground />
       <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
         <ScrollView
@@ -844,19 +848,19 @@ export function GameModeScreen({
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
           style={{ flex: 1 }}
         >
-          <View style={{ height: 76, flexDirection: 'row', alignItems: 'center', marginHorizontal: -14 }}>
+          <View style={{ height: 76, flexDirection: 'row', alignItems: 'center' }}>
             <BackButton onPress={() => router.back()} accessibilityLabel="Go back" />
             <View style={{ flex: 1, alignItems: 'center', marginRight: 40 }}>
-              <Text style={{ color: '#FFF8E8', fontSize: 22, fontWeight: '900', letterSpacing: -0.4, textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 }}>
+              <Text style={{ color: '#241B14', fontSize: 22, fontWeight: '900', letterSpacing: -0.4 }}>
                 Play with Friends
               </Text>
-              <Text style={{ marginTop: 3, color: '#BBD0C3', fontSize: 12, fontWeight: '700', letterSpacing: 0.15 }}>
+              <Text style={{ marginTop: 3, color: '#8D8579', fontSize: 12, fontWeight: '700', letterSpacing: 0.15 }}>
                 Local Multiplayer • Same Device
               </Text>
             </View>
           </View>
 
-          <View style={{ height: 80, marginTop: -10, marginBottom: 6, alignItems: 'center', justifyContent: 'flex-start' }}>
+          <View style={{ height: 80, marginTop: 8, marginBottom: 6, alignItems: 'center', justifyContent: 'flex-start' }}>
             <View style={{ width: 188, height: 72, alignItems: 'center', justifyContent: 'flex-start' }}>
               <View style={{ position: 'absolute', bottom: 3, width: 112, height: 16, borderRadius: 60, backgroundColor: 'rgba(0,19,16,0.58)', transform: [{ scaleX: 1.35 }] }} />
               <View style={{ width: 154, height: 70, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center' }}>
@@ -868,23 +872,23 @@ export function GameModeScreen({
           </View>
 
           <LinearGradient
-            colors={['rgba(22,76,66,0.96)', 'rgba(8,49,43,0.96)']}
+            colors={['#FFFFFF', '#FFFDFC']}
             style={{
               minHeight: 118,
               justifyContent: 'center',
               borderRadius: 18,
               borderWidth: 1,
-              borderColor: 'rgba(244,199,107,0.14)',
+              borderColor: '#E7D7C3',
               paddingHorizontal: 14,
               paddingVertical: 12,
-              shadowColor: '#000',
-              shadowOpacity: 0.25,
+              shadowColor: '#A96832',
+              shadowOpacity: 0.10,
               shadowRadius: 10,
               shadowOffset: { width: 0, height: 5 },
               elevation: 5,
             }}
           >
-            <Text style={{ marginBottom: 12, color: '#FFF8E8', fontSize: 17, fontWeight: '900', letterSpacing: -0.2 }}>
+            <Text style={{ marginBottom: 12, color: '#241B14', fontSize: 17, fontWeight: '900', letterSpacing: -0.2 }}>
               Select Number of Players
             </Text>
             <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -900,16 +904,16 @@ export function GameModeScreen({
                       borderRadius: 12,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: selected ? '#FFC02E' : 'rgba(13,69,61,0.92)',
+                      backgroundColor: selected ? '#A96832' : '#FBF4EA',
                       borderWidth: 1,
-                      borderColor: selected ? '#FFE16D' : 'rgba(96,163,148,0.38)',
-                      shadowColor: selected ? '#F3B62A' : '#000',
-                      shadowOpacity: selected ? 0.32 : 0.18,
+                      borderColor: selected ? '#A96832' : '#E7D7C3',
+                      shadowColor: selected ? '#A96832' : '#241B14',
+                      shadowOpacity: selected ? 0.20 : 0.06,
                       shadowRadius: selected ? 9 : 4,
                       elevation: selected ? 6 : 2,
                     }}
                   >
-                    <Text style={{ color: selected ? '#173A2D' : '#F7F4E9', fontSize: 21, fontWeight: '900' }}>
+                    <Text style={{ color: selected ? '#FFFFFF' : '#241B14', fontSize: 21, fontWeight: '900' }}>
                       {count}
                     </Text>
                   </Pressable>
@@ -918,14 +922,14 @@ export function GameModeScreen({
             </View>
           </LinearGradient>
 
-          <Text style={{ marginTop: 16, marginBottom: 10, color: '#FFF8E8', fontSize: 17, fontWeight: '900', letterSpacing: -0.2 }}>
+          <Text style={{ marginTop: 16, marginBottom: 10, color: '#241B14', fontSize: 17, fontWeight: '900', letterSpacing: -0.2 }}>
             Enter Player Names
           </Text>
 
           {Array.from({ length: playerCount }, (_, index) => (
             <LinearGradient
               key={index}
-              colors={['rgba(20,82,71,0.96)', 'rgba(9,55,48,0.96)']}
+              colors={['#FFFFFF', '#FFFDFC']}
               style={{
                 height: 66,
                 marginBottom: 10,
@@ -933,18 +937,18 @@ export function GameModeScreen({
                 alignItems: 'center',
                 borderRadius: 13,
                 borderWidth: 1,
-                borderColor: 'rgba(138,188,172,0.18)',
+                borderColor: '#E7D7C3',
                 paddingHorizontal: 10,
-                shadowColor: '#000',
-                shadowOpacity: 0.18,
+                shadowColor: '#A96832',
+                shadowOpacity: 0.08,
                 shadowRadius: 5,
                 shadowOffset: { width: 0, height: 3 },
                 elevation: 3,
               }}
             >
               <LinearGradient
-                colors={['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.03)']}
-                style={{ width: 42, height: 42, marginRight: 7, borderRadius: 21, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}
+                colors={['#FBF4EA', '#F7EADB']}
+                style={{ width: 42, height: 42, marginRight: 7, borderRadius: 21, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E7D7C3' }}
               >
                 <UserRound
                   size={34}
@@ -953,7 +957,7 @@ export function GameModeScreen({
                   strokeWidth={1.2}
                 />
               </LinearGradient>
-              <Text style={{ width: 64, color: '#F8F5E9', fontSize: 13, fontWeight: '800' }}>
+              <Text style={{ width: 64, color: '#241B14', fontSize: 13, fontWeight: '800' }}>
                 Player {index + 1}
               </Text>
               <TextInput
@@ -964,21 +968,22 @@ export function GameModeScreen({
                   height: 46,
                   borderRadius: 10,
                   borderWidth: 1,
-                  borderColor: 'rgba(119,174,158,0.26)',
-                  backgroundColor: 'rgba(3,38,33,0.82)',
+                  borderColor: '#E7D7C3',
+                  backgroundColor: '#FDF6ED',
                   paddingHorizontal: 12,
-                  color: '#F8F5E9',
+                  color: '#241B14',
                   fontSize: 16,
                   fontWeight: '800',
                 }}
                 maxLength={16}
                 placeholder={`Player ${index + 1}`}
-                placeholderTextColor="#86A99E"
+                placeholderTextColor="#8D8579"
               />
             </LinearGradient>
           ))}
 
           <Pressable
+            hapticFeedback="medium"
             onPress={startGame}
             style={{
               height: 62,
@@ -992,7 +997,7 @@ export function GameModeScreen({
             }}
           >
             <LinearGradient
-              colors={['#FFD86A', '#F6B72F', '#D99A20']}
+              colors={['#C98A43', '#A96832', '#8C5535']}
               locations={[0, 0.62, 1]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -1003,11 +1008,11 @@ export function GameModeScreen({
                 justifyContent: 'center',
                 flexDirection: 'row',
                 borderWidth: 2,
-                borderColor: '#FFE99A',
+                borderColor: '#D7B493',
               }}
             >
-              <Text style={{ fontSize: 19, lineHeight: 24, color: '#173A2D' }}>▶</Text>
-              <Text style={{ marginLeft: 10, color: '#173A2D', fontSize: 18, fontWeight: '900', letterSpacing: 0.2 }}>
+              <Text style={{ fontSize: 19, lineHeight: 24, color: '#FFFFFF' }}>▶</Text>
+              <Text style={{ marginLeft: 10, color: '#FFFFFF', fontSize: 18, fontWeight: '900', letterSpacing: 0.2 }}>
                 Start Game
               </Text>
             </LinearGradient>

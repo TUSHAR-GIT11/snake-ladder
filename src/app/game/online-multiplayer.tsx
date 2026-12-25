@@ -1,12 +1,15 @@
+import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Share, StatusBar, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, ScrollView, Share, StatusBar, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, ArrowRight, Check, Crown, Hash, LogIn, Plus, Share2, UsersRound, X } from 'lucide-react-native';
 import { HomeBackground } from '@/components/home/home-background';
 import { BackButton } from '@/components/ui/back-button';
 import { OnlineMultiplayerIllustration } from '@/components/game/OnlineMultiplayerIllustration';
 import { GameBoardIllustration } from '@/components/game/GameBoardIllustration';
+import { useAuth } from '@/contexts/auth-context';
 import { useCoinWallet } from '@/contexts/coin-wallet-context';
 import {
   cancelOnlineCoinRoom,
@@ -22,6 +25,7 @@ import {
 export default function OnlineMultiplayerScreen() {
   const router = useRouter();
   const { fresh } = useLocalSearchParams<{ fresh?: string }>();
+  const { isGuest } = useAuth();
   const { refreshBalance } = useCoinWallet();
   const [createRoomVisible, setCreateRoomVisible] = useState(false);
   const [joinRoomVisible, setJoinRoomVisible] = useState(false);
@@ -195,9 +199,33 @@ export default function OnlineMultiplayerScreen() {
     };
   }, [createRoomVisible, roomId]);
 
+  if (isGuest) {
+    return (
+      <SafeAreaView className="flex-1 bg-[#FDF6ED]" edges={['top', 'bottom']}>
+        <StatusBar barStyle="dark-content" />
+        <HomeBackground />
+        <View className="flex-1 items-center justify-center px-7">
+          <View className="mb-5 h-16 w-16 items-center justify-center rounded-2xl border border-[#D8C3A5] bg-white">
+            <UsersRound size={30} color="#A96832" />
+          </View>
+          <Text className="text-center text-[23px] font-black text-[#241B14]">Online play needs an account</Text>
+          <Text className="mt-2 max-w-[300px] text-center text-[14px] leading-5 text-[#8D8579]">
+            Sign in or create an account to create and join online rooms. Offline games are ready for you now.
+          </Text>
+          <Pressable onPress={() => router.replace('/login')} className="mt-6 h-[52px] w-full max-w-[300px] items-center justify-center rounded-2xl bg-[#A96832]">
+            <Text className="text-[15px] font-extrabold text-white">Sign in</Text>
+          </Pressable>
+          <Pressable onPress={() => router.replace('/home')} className="mt-2 h-[48px] w-full max-w-[300px] items-center justify-center rounded-2xl">
+            <Text className="text-[14px] font-bold text-[#A96832]">Back to Home</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <SafeAreaView className="flex-1 bg-[#031C19]" edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView className="flex-1 bg-[#FDF6ED]" edges={['top', 'bottom']}>
+      <StatusBar barStyle="dark-content" />
       {!createRoomVisible ? <HomeBackground /> : null}
       <ScrollView
         className="flex-1"
@@ -206,56 +234,62 @@ export default function OnlineMultiplayerScreen() {
       >
         <View className="mx-auto w-full max-w-[560px] flex-1 justify-between px-5 pb-8">
           <View className="min-h-[380px] items-center pt-0.5">
-            <View className="absolute left-[-8px] top-[14px] z-10">
+            <View className="absolute left-0 top-[14px] z-10">
               <BackButton onPress={() => router.back()} accessibilityLabel="Go back" />
             </View>
             <View className="aspect-square w-[68%] max-w-[190px]">
               <OnlineMultiplayerIllustration />
             </View>
-            <Text className="-mt-8 text-center text-[19px] font-black tracking-[0.5px] text-[#FFF8E8]">
+            <Text className="-mt-8 text-center text-[19px] font-black tracking-[0.5px] text-[#241B14]">
               Online Multiplayer
             </Text>
-            <Text className="mt-1 max-w-[240px] text-center text-[12px] leading-[16px] text-[#DCE7DE]">
+            <Text className="mt-2 max-w-[240px] text-center text-[13px] font-bold leading-[18px] text-[#8D8579]">
               Play Snake &amp; Ladder with {"\n"} friends online
             </Text>
             <Pressable
               onPress={openCreateRoom}
               disabled={isRequestPending}
-              className="relative mt-8 min-h-[70px] w-full max-w-[420px] flex-row items-center rounded-[18px] border-2 border-[#FFE79A] bg-[#F3B621] px-4 shadow-xl shadow-black/35 active:scale-[0.98]"
+              className="mt-8 min-h-[82px] w-full max-w-[420px] flex-row items-center rounded-[28px] border border-[#D8C3A5] bg-white px-3.5 py-3 shadow-xl shadow-[#A96832]/15 active:scale-[0.98]"
               accessibilityRole="button"
               accessibilityLabel="Create Room. Create a new game room and invite friends."
             >
-              <View className="absolute left-5 right-5 top-[2px] h-px rounded-full bg-white/55" />
-              <View className="mr-3 h-11 w-11 items-center justify-center rounded-full border border-[#FFECA0]/60 bg-[#17452D] shadow-md shadow-black/30">
-                <Plus size={25} color="#FFF1AA" strokeWidth={2.8} />
-              </View>
-              <View className="flex-1 translate-y-1">
-                <Text className="text-[16px] font-black tracking-[-0.2px] text-[#183B29]">
+              <LinearGradient colors={['#C98A43', '#A96832']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 48, width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: '#E7D7C3' }}>
+                <Plus size={22} color="#FFFFFF" strokeWidth={2.2} />
+              </LinearGradient>
+              <View className="ml-3.5 flex-1">
+                <Text className="mb-1 text-[9px] font-bold tracking-[1.3px] text-[#A96832]">START A NEW GAME</Text>
+                <Text className="text-[15px] font-extrabold tracking-[-0.2px] text-[#241B14]">
                   Create Room
                 </Text>
-                <Text className="mt-0.5 text-[11px] leading-[15px] text-[#355333]">
+                <Text className="mt-0.5 text-[11px] text-[#8D8579]">
                   Server-backed rooms with verified results
                 </Text>
+              </View>
+              <View className="ml-2 h-8 w-8 items-center justify-center rounded-full border border-[#E7D7C3] bg-[#FBF4EA]">
+                <ArrowRight size={17} color="#A96832" />
               </View>
             </Pressable>
             <Pressable
               onPress={openJoinRoom}
               disabled={isRequestPending}
-              className="relative mt-5 min-h-[70px] w-full max-w-[420px] flex-row items-center rounded-[18px] border-2 border-[#D5AF61] bg-[#0A342B] px-4 shadow-xl shadow-black/35 active:scale-[0.98]"
+              className="mt-5 min-h-[82px] w-full max-w-[420px] flex-row items-center rounded-[28px] border border-[#D8C3A5] bg-white px-3.5 py-3 shadow-xl shadow-[#A96832]/15 active:scale-[0.98]"
               accessibilityRole="button"
               accessibilityLabel="Join Room. Enter a room code to join a game."
             >
-              <View className="absolute left-5 right-5 top-[2px] h-px rounded-full bg-white/20" />
-              <View className="h-11 w-11 items-center justify-center rounded-full border border-[#E6BD58]/35 bg-[#123B30]">
-                <LogIn size={25} color="#F4C76B" strokeWidth={2.6} />
-              </View>
-              <View className="ml-3 flex-1 translate-y-1">
-                <Text className="text-[16px] font-black tracking-[-0.2px] text-[#FFF8E8]">
+              <LinearGradient colors={['#D7B493', '#B77A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 48, width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: '#E7D7C3' }}>
+                <LogIn size={22} color="#FFFFFF" strokeWidth={2.2} />
+              </LinearGradient>
+              <View className="ml-3.5 flex-1">
+                <Text className="mb-1 text-[9px] font-bold tracking-[1.3px] text-[#A96832]">ENTER A ROOM</Text>
+                <Text className="text-[15px] font-extrabold tracking-[-0.2px] text-[#241B14]">
                   Join Room
                 </Text>
-                <Text className="mt-0.5 text-[11px] leading-[15px] text-[#B7C9BC]">
+                <Text className="mt-0.5 text-[11px] text-[#8D8579]">
                   Joining a room is free
                 </Text>
+              </View>
+              <View className="ml-2 h-8 w-8 items-center justify-center rounded-full border border-[#E7D7C3] bg-[#FBF4EA]">
+                <ArrowRight size={17} color="#A96832" />
               </View>
             </Pressable>
             <GameBoardIllustration />
@@ -271,59 +305,60 @@ export default function OnlineMultiplayerScreen() {
         statusBarTranslucent
         onRequestClose={closeJoinRoom}
       >
-        <View className="flex-1 items-center justify-center bg-[#031C19]/95 px-4">
+        <View className="flex-1 items-center justify-center bg-[#241B14]/45 px-4">
           <Pressable
             style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
             onPress={closeJoinRoom}
             accessibilityRole="button"
             accessibilityLabel="Close join room"
           />
-          <View className="mx-auto w-full max-w-[560px] rounded-[30px] border border-[#F4C76B]/30 bg-[#082B24] px-5 pb-8 pt-3 shadow-2xl shadow-black">
-            <View className="mx-auto mb-5 h-1 w-12 rounded-full bg-[#F4C76B]/35" />
+          <View className="mx-auto w-full max-w-[560px] rounded-[30px] border border-[#D8C3A5] bg-white px-5 pb-8 pt-3 shadow-2xl shadow-[#A96832]/20">
+            <View className="mx-auto mb-5 h-1 w-12 rounded-full bg-[#D8C3A5]" />
             <View className="mb-6 flex-row items-center">
               <Pressable
                 onPress={closeJoinRoom}
-                className="h-[42px] w-[42px] items-center justify-center rounded-full border border-white/10 bg-white/[0.06]"
+                className="h-[42px] w-[42px] items-center justify-center rounded-full border border-[#E7D7C3] bg-[#FDF6ED]"
                 accessibilityRole="button"
                 accessibilityLabel="Close"
               >
-                <X size={20} color="#FFF8E8" strokeWidth={2.3} />
+                <X size={20} color="#A96832" strokeWidth={2.3} />
               </Pressable>
               <View className="ml-3 flex-1">
-                <Text className="text-[20px] font-black text-[#FFF8E8]">Join Room</Text>
-                <Text className="mt-0.5 text-[12px] text-[#AFC7BB]">Enter your friend&apos;s room code</Text>
+                <Text className="text-[20px] font-black text-[#241B14]">Join Room</Text>
+                <Text className="mt-0.5 text-[12px] text-[#8D8579]">Enter your friend&apos;s room code</Text>
               </View>
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-[#F4C76B]/10">
-                <LogIn size={20} color="#F4C76B" strokeWidth={2.2} />
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-[#FDF6ED]">
+                <LogIn size={20} color="#A96832" strokeWidth={2.2} />
               </View>
             </View>
 
-            <View className="rounded-[20px] border border-[#F4C76B]/25 bg-[#0C4034] p-4">
+            <View className="rounded-[20px] border border-[#E7D7C3] bg-[#FDF6ED] p-4">
               <View className="mb-3 flex-row items-center">
-                <Hash size={16} color="#F4C76B" strokeWidth={2.4} />
-                <Text className="ml-2 text-[11px] font-black tracking-[1.4px] text-[#AFC7BB]">ROOM CODE</Text>
+                <Hash size={16} color="#A96832" strokeWidth={2.4} />
+                <Text className="ml-2 text-[11px] font-black tracking-[1.4px] text-[#8D8579]">ROOM CODE</Text>
               </View>
               <TextInput
                 value={joinCode}
                 onChangeText={(text) => setJoinCode(text.replace(/[^a-zA-Z0-9]/g, '').slice(0, 10).toUpperCase())}
                 placeholder="AB12CD34EF"
-                placeholderTextColor="#789184"
+                placeholderTextColor="#8D8579"
                 autoCapitalize="characters"
                 autoCorrect={false}
                 maxLength={10}
                 onSubmitEditing={joinRoom}
                 returnKeyType="join"
                 accessibilityLabel="Room code"
-                className="h-[66px] rounded-[16px] border border-[#F4C76B]/35 bg-[#082B24] px-4 text-center text-[20px] font-black tracking-[3px] text-[#FFF8E8]"
+                className="h-[66px] rounded-[16px] border border-[#D8C3A5] bg-white px-4 text-center text-[20px] font-black tracking-[3px] text-[#241B14]"
               />
-              <Text className="mt-3 text-center text-[10px] leading-4 text-[#AFC7BB]">
+              <Text className="mt-3 text-center text-[10px] leading-4 text-[#8D8579]">
                 Ask the room host for the 10-character code
               </Text>
             </View>
 
             <Pressable
+              hapticFeedback="medium"
               onPress={joinRoom}
-              className="mt-5 h-[56px] flex-row items-center justify-center rounded-[16px] border-2 border-[#FFE79A] bg-[#F3B621] shadow-lg shadow-black/30"
+              className="mt-5 h-[56px] flex-row items-center justify-center rounded-[16px] bg-[#A96832] shadow-lg shadow-[#A96832]/20"
               style={({ pressed }) => ({
                 opacity: pressed ? 0.92 : 1,
                 transform: [{ scale: pressed ? 0.99 : 1 }],
@@ -331,9 +366,9 @@ export default function OnlineMultiplayerScreen() {
               accessibilityRole="button"
               accessibilityLabel="Join room"
             >
-              <Text className="text-[15px] font-black text-[#173A2D]">Join Room</Text>
+              <Text className="text-[15px] font-black text-white">Join Room</Text>
               <View className="ml-2">
-                <ArrowRight size={18} color="#173A2D" strokeWidth={2.5} />
+                <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.5} />
               </View>
             </Pressable>
           </View>
@@ -348,7 +383,7 @@ export default function OnlineMultiplayerScreen() {
         statusBarTranslucent
         onRequestClose={closeCreateRoom}
       >
-        <View className="flex-1 items-center justify-center bg-[#031C19]/95 px-4">
+        <View className="flex-1 items-center justify-center bg-[#241B14]/45 px-4">
           <Pressable
             style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
             onPress={closeCreateRoom}
@@ -356,10 +391,10 @@ export default function OnlineMultiplayerScreen() {
             accessibilityLabel="Close create room"
           />
           <View
-            className="mx-auto w-full max-w-[560px] rounded-[30px] border border-[#F4C76B]/30 bg-[#082B24] px-5 pt-3 shadow-2xl shadow-black"
+            className="mx-auto w-full max-w-[560px] rounded-[30px] border border-[#D8C3A5] bg-white px-5 pt-3 shadow-2xl shadow-[#A96832]/20"
             style={{ maxHeight: '82%' }}
           >
-            <View className="mx-auto mb-4 h-1 w-12 rounded-full bg-[#F4C76B]/35" />
+            <View className="mx-auto mb-4 h-1 w-12 rounded-full bg-[#D8C3A5]" />
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerClassName="pb-8"
@@ -368,55 +403,55 @@ export default function OnlineMultiplayerScreen() {
             <View className="mb-5 flex-row items-center">
               <Pressable
                 onPress={closeCreateRoom}
-                className="h-[42px] w-[42px] items-center justify-center rounded-full border border-white/10 bg-white/[0.06]"
+                className="h-[42px] w-[42px] items-center justify-center rounded-full border border-[#E7D7C3] bg-[#FDF6ED]"
                 accessibilityRole="button"
                 accessibilityLabel="Close"
               >
-                <ArrowLeft size={21} color="#FFF8E8" strokeWidth={2.3} />
+                <ArrowLeft size={21} color="#A96832" strokeWidth={2.3} />
               </Pressable>
               <View className="ml-3 flex-1">
-                <Text className="text-[20px] font-black text-[#FFF8E8]">Create Room</Text>
-                <Text className="mt-0.5 text-[12px] text-[#AFC7BB]">
+                <Text className="text-[20px] font-black text-[#241B14]">Create Room</Text>
+                <Text className="mt-0.5 text-[12px] text-[#8D8579]">
                   30 coins are charged to create a room. The fee is non-refundable, even if you cancel.
                 </Text>
               </View>
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-[#F4C76B]/10">
-                <Crown size={21} color="#F4C76B" strokeWidth={2.2} />
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-[#FDF6ED]">
+                <Crown size={21} color="#A96832" strokeWidth={2.2} />
               </View>
             </View>
 
-            <View className="rounded-[20px] border border-[#F4C76B]/35 bg-[#0C4034] p-4">
+            <View className="rounded-[20px] border border-[#E7D7C3] bg-[#FDF6ED] p-4">
               <View className="mb-3 flex-row items-center justify-between">
                 <View>
-                  <Text className="text-[10px] font-black tracking-[1.5px] text-[#AFC7BB]">ROOM CODE</Text>
-                  <Text className="mt-1 text-[26px] font-black tracking-[5px] text-[#FFF8E8]">{roomCode}</Text>
+                  <Text className="text-[10px] font-black tracking-[1.5px] text-[#8D8579]">ROOM CODE</Text>
+                  <Text className="mt-1 text-[26px] font-black tracking-[5px] text-[#241B14]">{roomCode}</Text>
                 </View>
                 <Pressable
                   disabled
-                  className="h-11 w-11 items-center justify-center rounded-full border border-[#F4C76B]/25 bg-[#123F34] opacity-40"
+                  className="h-11 w-11 items-center justify-center rounded-full border border-[#D8C3A5] bg-white opacity-40"
                   accessibilityLabel="Room code is generated securely"
                 >
-                  <Hash size={18} color="#F4C76B" strokeWidth={2.3} />
+                  <Hash size={18} color="#A96832" strokeWidth={2.3} />
                 </Pressable>
               </View>
               <Pressable
                 onPress={shareRoom}
-                className="h-[48px] flex-row items-center justify-center rounded-[14px] border border-[#F4C76B]/25 bg-[#F4C76B]/10"
+                className="h-[48px] flex-row items-center justify-center rounded-[14px] border border-[#D8C3A5] bg-white"
                 accessibilityRole="button"
                 accessibilityLabel="Share room code"
               >
-                <Share2 size={17} color="#F4C76B" strokeWidth={2.3} />
-                <Text className="ml-2 text-[13px] font-black text-[#F4C76B]">Invite Friends</Text>
+                <Share2 size={17} color="#A96832" strokeWidth={2.3} />
+                <Text className="ml-2 text-[13px] font-black text-[#A96832]">Invite Friends</Text>
               </Pressable>
             </View>
 
             <View className="mt-5">
               <View className="mb-3 flex-row items-center justify-between">
                 <View className="flex-row items-center">
-                  <UsersRound size={18} color="#F4C76B" strokeWidth={2.2} />
-                  <Text className="ml-2 text-[14px] font-black text-[#FFF8E8]">Players</Text>
+                  <UsersRound size={18} color="#A96832" strokeWidth={2.2} />
+                  <Text className="ml-2 text-[14px] font-black text-[#241B14]">Players</Text>
                 </View>
-                <Text className="text-[11px] font-bold text-[#AFC7BB]">{roomPlayers.length} of {playerCount} ready</Text>
+                <Text className="text-[11px] font-bold text-[#8D8579]">{roomPlayers.length} of {playerCount} ready</Text>
               </View>
               <View className="mb-4 flex-row justify-between gap-2">
                 {[2, 3, 4].map((count) => (
@@ -426,13 +461,13 @@ export default function OnlineMultiplayerScreen() {
                     disabled={isRequestPending}
                     className={`h-[42px] flex-1 items-center justify-center rounded-[12px] border ${
                       playerCount === count
-                        ? 'border-[#F4C76B] bg-[#F4C76B]'
-                        : 'border-white/10 bg-white/[0.04]'
+                        ? 'border-[#A96832] bg-[#A96832]'
+                        : 'border-[#E7D7C3] bg-white'
                     }`}
                     accessibilityRole="button"
                     accessibilityState={{ selected: playerCount === count }}
                   >
-                    <Text className={`text-[12px] font-black ${playerCount === count ? 'text-[#173A2D]' : 'text-[#C9D8CF]'}`}>
+                    <Text className={`text-[12px] font-black ${playerCount === count ? 'text-white' : 'text-[#8D8579]'}`}>
                       {count} Players
                     </Text>
                   </Pressable>
@@ -445,30 +480,30 @@ export default function OnlineMultiplayerScreen() {
                   <View
                     key={index}
                     className={`mb-2 h-[52px] flex-row items-center rounded-[15px] border px-3 ${
-                      index === 0 ? 'border-[#F4C76B]/35 bg-[#F4C76B]/10' : 'border-white/[0.08] bg-white/[0.035]'
+                      index === 0 ? 'border-[#D8C3A5] bg-[#FDF6ED]' : 'border-[#E7D7C3] bg-white'
                     }`}
                   >
-                    <View className={`h-9 w-9 items-center justify-center rounded-full ${index === 0 ? 'bg-[#F4C76B]' : 'border border-dashed border-[#AFC7BB]/40'}`}>
+                    <View className={`h-9 w-9 items-center justify-center rounded-full ${index === 0 ? 'bg-[#A96832]' : 'border border-dashed border-[#D8C3A5]'}`}>
                       {index === 0 ? (
-                        <Crown size={17} color="#173A2D" fill="#173A2D" strokeWidth={1.8} />
+                        <Crown size={17} color="#FFFFFF" fill="#FFFFFF" strokeWidth={1.8} />
                       ) : (
-                        <Plus size={16} color="#AFC7BB" strokeWidth={2} />
+                        <Plus size={16} color="#8D8579" strokeWidth={2} />
                       )}
                     </View>
                     <View className="ml-3 flex-1">
-                      <Text className="text-[13px] font-black text-[#FFF8E8]">
+                      <Text className="text-[13px] font-black text-[#241B14]">
                         {player?.player_name ?? `Player ${index + 1}`}
                       </Text>
-                      <Text className="mt-0.5 text-[10px] text-[#AFC7BB]">
+                      <Text className="mt-0.5 text-[10px] text-[#8D8579]">
                         {player ? (index === 0 ? 'Room host · Ready' : 'Joined · Ready') : 'Waiting to join'}
                       </Text>
                     </View>
                     {player ? (
-                      <View className="h-7 w-7 items-center justify-center rounded-full bg-[#2E7658]">
-                        <Check size={15} color="#FFF8E8" strokeWidth={3} />
+                      <View className="h-7 w-7 items-center justify-center rounded-full bg-[#A96832]">
+                        <Check size={15} color="#FFFFFF" strokeWidth={3} />
                       </View>
                     ) : (
-                      <View className="h-2 w-2 rounded-full bg-[#AFC7BB]/35" />
+                      <View className="h-2 w-2 rounded-full bg-[#D8C3A5]" />
                     )}
                   </View>
                 );
@@ -476,13 +511,14 @@ export default function OnlineMultiplayerScreen() {
             </View>
 
             <Pressable
+              hapticFeedback="medium"
               onPress={startRoom}
               disabled={roomPlayers.length !== playerCount || isRequestPending}
-              className={`mt-3 h-[56px] flex-row items-center justify-center rounded-[16px] border-2 border-[#FFE79A] shadow-lg shadow-black/30 ${roomPlayers.length === playerCount && !isRequestPending ? 'bg-[#F3B621]' : 'bg-[#806E3C]'}`}
+              className={`mt-3 h-[56px] flex-row items-center justify-center rounded-[16px] bg-[#A96832] shadow-lg shadow-[#A96832]/20 ${roomPlayers.length === playerCount && !isRequestPending ? 'opacity-100' : 'opacity-50'}`}
               accessibilityRole="button"
               accessibilityLabel="Start game"
             >
-              <Text className="text-[15px] font-black text-[#173A2D]">{isRequestPending ? 'Please wait…' : roomPlayers.length === playerCount ? 'Start Game' : 'Waiting for players'}</Text>
+              <Text className="text-[15px] font-black text-white">{isRequestPending ? 'Please wait…' : roomPlayers.length === playerCount ? 'Start Game' : 'Waiting for players'}</Text>
             </Pressable>
             </ScrollView>
           </View>

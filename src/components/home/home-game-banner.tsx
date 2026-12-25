@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Crown, Leaf } from 'lucide-react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -8,9 +9,9 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-const tileColors = ['#D6AE64', '#16685A', '#E0C68B', '#1B7562', '#BE7545', '#E7D2A0'];
+const tileColors = ['#FDF6ED', '#FFFFFF', '#E9DDCD', '#FBF8F2', '#DCCBB5', '#F1E7D8'];
 const boardTiles = Array.from({ length: 36 }, (_, index) => index);
 const snakePoints = [
   { x: 0.77, y: 0.25 }, { x: 0.69, y: 0.33 }, { x: 0.74, y: 0.41 },
@@ -36,7 +37,7 @@ function Snake() {
                 top: `${(point.y + next.y) * 50}%`,
                 width: '14%',
                 transform: [{ translateX: -17 }, { rotate: `${angle}deg` }],
-                backgroundColor: index % 2 === 0 ? '#2AA37C' : '#258D6F',
+                backgroundColor: index % 2 === 0 ? '#80583D' : '#A96832',
               },
             ]}
           />
@@ -51,9 +52,9 @@ function Snake() {
   );
 }
 
-function Ladder() {
+function Ladder({ style }: { style: StyleProp<ViewStyle> }) {
   return (
-    <View pointerEvents="none" style={styles.ladder}>
+    <View pointerEvents="none" style={[styles.ladder, style]}>
       <View style={styles.ladderRail} />
       <View style={[styles.ladderRail, { right: 0, left: undefined }]} />
       {[0, 1, 2, 3, 4, 5].map((step) => (
@@ -66,25 +67,33 @@ function Ladder() {
 function GameBoard() {
   return (
     <View style={styles.boardPerspective}>
-      <View style={styles.boardExtrusion} />
+      <LinearGradient colors={['#3D291B', '#80583D', '#39271B']} style={styles.boardExtrusion} />
       <View style={styles.boardFrame}>
-        <View style={styles.boardGrid}>
-          {boardTiles.map((tile) => {
-            const row = Math.floor(tile / 6);
-            const col = tile % 6;
-            const number = row % 2 === 0 ? row * 6 + (6 - col) : row * 6 + col + 1;
-            return (
-              <View key={tile} style={[styles.tile, { backgroundColor: tileColors[(row + col) % tileColors.length] }]}>
-                <Text style={styles.tileNumber}>{number}</Text>
-              </View>
-            );
-          })}
-          <Snake />
-          <View style={[styles.ladder, { left: '22%', top: '17%', transform: [{ rotate: '-35deg' }] }]}>
-            <Ladder />
-          </View>
-          <View style={[styles.ladder, { left: '53%', top: '4%', transform: [{ rotate: '28deg' }] }]}>
-            <Ladder />
+        <View style={styles.boardWoodRim}>
+          <View style={styles.boardGrid}>
+            {boardTiles.map((tile) => {
+              const row = Math.floor(tile / 6);
+              const col = tile % 6;
+              const number = row % 2 === 0 ? row * 6 + (6 - col) : row * 6 + col + 1;
+              return (
+                <View key={tile} style={[styles.tile, { backgroundColor: tileColors[(row + col) % tileColors.length] }]}>
+                  <Text style={styles.tileNumber}>{number}</Text>
+                </View>
+              );
+            })}
+            <Snake />
+            <Ladder style={{ left: '22%', top: '17%', transform: [{ rotate: '-35deg' }] }} />
+            <Ladder style={{ left: '53%', top: '4%', transform: [{ rotate: '28deg' }] }} />
+            <View style={[styles.playerToken, { left: '19%', top: '65%' }]}>
+              <View style={styles.tokenBase} />
+              <View style={styles.tokenBody} />
+              <View style={styles.tokenHead} />
+            </View>
+            <View style={[styles.playerToken, { left: '78%', top: '70%' }]}>
+              <View style={[styles.tokenBase, styles.ivoryTokenBase]} />
+              <View style={[styles.tokenBody, styles.ivoryTokenBody]} />
+              <View style={[styles.tokenHead, styles.ivoryTokenHead]} />
+            </View>
           </View>
         </View>
       </View>
@@ -136,61 +145,83 @@ export function HomeGameBanner() {
 
   return (
     <View style={styles.banner}>
-      <LinearGradient colors={['#071E19', '#0D3B30', '#0C2D26', '#061A17']} locations={[0, 0.43, 0.75, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <Animated.View pointerEvents="none" style={[styles.ambientGlow, glowStyle]} />
-      <View style={styles.goldArc} />
-      <View style={styles.goldArcInner} />
-      <View style={styles.bannerCopy}>
-        <Text style={styles.kicker}>THE CLASSIC GAME</Text>
-        <Text style={styles.title}>SNAKES</Text>
-        <Text style={styles.ampersand}>&</Text>
-        <Text style={styles.title}>LADDERS</Text>
-        <View style={styles.titleRule} />
-        <Text style={styles.tagline}>Every roll tells a story</Text>
+      <View style={styles.bannerFrame}>
+        <View style={styles.bannerInner}>
+          <LinearGradient colors={['#FFFFFF', '#FDF6ED', '#FFFFFF']} locations={[0, 0.58, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <Animated.View pointerEvents="none" style={[styles.ambientGlow, glowStyle]} />
+          <View style={styles.brownArc} />
+          <View style={styles.brownArcInner} />
+          <View pointerEvents="none" style={styles.leafAccent}>
+            <Leaf size={18} color="#A96832" strokeWidth={1.5} />
+          </View>
+          <View style={styles.bannerCopy}>
+            <View style={styles.kickerLine}>
+              <Crown size={12} color="#A96832" strokeWidth={1.8} />
+              <Text style={styles.kicker}>THE CLASSIC GAME</Text>
+            </View>
+            <Text style={styles.title}>SNAKES</Text>
+            <Text style={styles.ampersand}>&</Text>
+            <Text style={styles.title}>LADDERS</Text>
+            <View style={styles.titleRule} />
+            <Text style={styles.tagline}>Every roll tells a story</Text>
+          </View>
+          <Animated.View pointerEvents="none" style={[styles.boardPlacement, boardStyle]}>
+            <GameBoard />
+          </Animated.View>
+          <View style={styles.dicePlacement}>
+            <Dice style={diceStyle} />
+            <Dice style={[secondDiceStyle, { marginLeft: -6, marginTop: 14 }]} />
+          </View>
+          <View style={styles.sparkOne} /><View style={styles.sparkTwo} /><View style={styles.sparkThree} />
       </View>
-      <Animated.View pointerEvents="none" style={[styles.boardPlacement, boardStyle]}>
-        <GameBoard />
-      </Animated.View>
-      <View style={styles.dicePlacement}>
-        <Dice style={diceStyle} />
-        <Dice style={[secondDiceStyle, { marginLeft: -6, marginTop: 14 }]} />
       </View>
-      <View style={styles.sparkOne} /><View style={styles.sparkTwo} /><View style={styles.sparkThree} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  banner: { height: 218, overflow: 'hidden', backgroundColor: '#071E19' },
-  ambientGlow: { position: 'absolute', width: 250, height: 250, borderRadius: 140, backgroundColor: '#C49743', right: -48, top: -100 },
-  goldArc: { position: 'absolute', width: 420, height: 210, borderRadius: 220, borderWidth: 1, borderColor: 'rgba(225,186,105,0.35)', right: -190, bottom: -119, transform: [{ rotate: '-18deg' }] },
-  goldArcInner: { position: 'absolute', width: 365, height: 180, borderRadius: 190, borderWidth: 1, borderColor: 'rgba(225,186,105,0.18)', right: -158, bottom: -100, transform: [{ rotate: '-18deg' }] },
-  bannerCopy: { position: 'absolute', left: 19, top: 40, zIndex: 2 },
-  kicker: { color: '#D5B76F', fontSize: 8, fontWeight: '800', letterSpacing: 2.1, marginBottom: 8 },
-  title: { color: '#F8E9C5', fontSize: 18, lineHeight: 20, fontWeight: '900', letterSpacing: 1.7, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 5 },
-  ampersand: { color: '#CFA653', fontSize: 13, lineHeight: 16, fontWeight: '700', marginLeft: 2 },
-  titleRule: { width: 66, height: 1, backgroundColor: '#C69B4A', marginTop: 9, marginBottom: 6 },
-  tagline: { color: '#C3CFC2', fontSize: 9, letterSpacing: 0.4 },
-  boardPlacement: { position: 'absolute', width: '74%', height: 176, right: -19, top: 23 },
+  banner: { height: 230, marginHorizontal: 7, borderRadius: 26, backgroundColor: '#D8C3A5', padding: 2, shadowColor: '#80583D', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  bannerFrame: { flex: 1, borderRadius: 23, padding: 3, borderWidth: 1, borderColor: '#E7D7C3', backgroundColor: '#D8C3A5' },
+  bannerInner: { flex: 1, overflow: 'hidden', borderRadius: 18, borderWidth: 1, borderColor: '#D8C3A5', backgroundColor: '#FFFFFF' },
+  ambientGlow: { position: 'absolute', width: 250, height: 250, borderRadius: 140, backgroundColor: '#E7D7C3', right: -55, top: -110 },
+  brownArc: { position: 'absolute', width: 420, height: 210, borderRadius: 220, borderWidth: 1, borderColor: 'rgba(169,104,50,0.16)', right: -190, bottom: -119, transform: [{ rotate: '-18deg' }] },
+  brownArcInner: { position: 'absolute', width: 365, height: 180, borderRadius: 190, borderWidth: 1, borderColor: 'rgba(169,104,50,0.10)', right: -158, bottom: -100, transform: [{ rotate: '-18deg' }] },
+  leafAccent: { position: 'absolute', right: 9, top: 8, opacity: 0.48, transform: [{ rotate: '28deg' }] },
+  bannerCopy: { position: 'absolute', left: 14, top: 38, zIndex: 2 },
+  kickerLine: { flexDirection: 'row', alignItems: 'center', marginBottom: 7, gap: 4 },
+  kicker: { color: '#A96832', fontSize: 7, fontWeight: '800', letterSpacing: 1.5 },
+  title: { color: '#241B14', fontFamily: 'serif', fontSize: 19, lineHeight: 21, fontWeight: '900', letterSpacing: 1.3, textShadowColor: 'rgba(255,255,255,0.8)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1 },
+  ampersand: { color: '#A96832', fontFamily: 'serif', fontSize: 14, lineHeight: 16, fontWeight: '700', marginLeft: 2 },
+  titleRule: { width: 67, height: 1.5, backgroundColor: '#A96832', marginTop: 8, marginBottom: 6 },
+  tagline: { color: '#6F4A2D', fontSize: 11, fontWeight: '600', letterSpacing: 0.15 },
+  boardPlacement: { position: 'absolute', width: '65%', height: 176, right: -12, top: 27 },
   boardPerspective: { flex: 1, padding: 5 },
-  boardExtrusion: { position: 'absolute', left: 12, right: 5, top: 13, bottom: -1, backgroundColor: '#63421F', borderRadius: 9, borderWidth: 2, borderColor: '#9E743B' },
-  boardFrame: { flex: 1, padding: 5, borderRadius: 8, borderWidth: 2, borderColor: '#E3C175', backgroundColor: '#7C5B2D', shadowColor: '#E3B853', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 7 },
-  boardGrid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden', borderRadius: 3, borderWidth: 1, borderColor: '#B58A48' },
-  tile: { width: `${100 / 6}%`, height: `${100 / 6}%`, borderWidth: 0.6, borderColor: 'rgba(64,43,25,0.45)', alignItems: 'flex-start', justifyContent: 'flex-start', paddingLeft: 2, paddingTop: 1 },
-  tileNumber: { fontSize: 6, fontWeight: '800', color: 'rgba(27,35,27,0.64)' },
-  snakeBody: { position: 'absolute', height: 8, marginTop: -4, borderRadius: 8, borderWidth: 1.2, borderColor: '#A8C978', shadowColor: '#05261D', shadowOpacity: 0.65, shadowRadius: 2, elevation: 3 },
-  snakeHead: { position: 'absolute', width: 16, height: 13, borderRadius: 8, backgroundColor: '#258D6F', borderWidth: 1.3, borderColor: '#B8D181', transform: [{ rotate: '-20deg' }], shadowColor: '#05261D', shadowOpacity: 0.6, shadowRadius: 3, elevation: 3 },
-  snakeEye: { position: 'absolute', top: 2, left: 4, width: 3, height: 3, borderRadius: 2, backgroundColor: '#F8EAC2', borderWidth: 0.5, borderColor: '#263C2D' },
-  snakeSmile: { position: 'absolute', right: -4, top: 7, width: 6, height: 1, backgroundColor: '#D66B62', transform: [{ rotate: '-20deg' }] },
-  snakeTail: { position: 'absolute', width: 5, height: 8, borderRadius: 4, backgroundColor: '#218168', transform: [{ rotate: '35deg' }] },
+  boardExtrusion: { position: 'absolute', left: 13, right: 5, top: 15, bottom: -1, borderRadius: 10, borderWidth: 1, borderColor: '#39271B', shadowColor: '#39271B', shadowOpacity: 0.35, shadowRadius: 7, shadowOffset: { width: 0, height: 6 }, elevation: 7 },
+  boardFrame: { flex: 1, padding: 5, borderRadius: 9, borderWidth: 1.5, borderColor: '#D8C3A5', backgroundColor: '#E7D7C3', shadowColor: '#80583D', shadowOpacity: 0.22, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 5 },
+  boardWoodRim: { flex: 1, padding: 3, borderRadius: 5, borderWidth: 1, borderColor: '#80583D', backgroundColor: '#A96832' },
+  boardGrid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden', borderRadius: 3, borderWidth: 1, borderColor: '#D8C3A5' },
+  tile: { width: `${100 / 6}%`, height: `${100 / 6}%`, borderWidth: 0.55, borderColor: 'rgba(91,63,34,0.38)', alignItems: 'flex-start', justifyContent: 'flex-start', paddingLeft: 2, paddingTop: 1 },
+  tileNumber: { fontSize: 6, fontWeight: '800', color: 'rgba(67,46,25,0.72)' },
+  playerToken: { position: 'absolute', width: 15, height: 22, alignItems: 'center', justifyContent: 'flex-end' },
+  tokenBase: { position: 'absolute', bottom: 0, width: 15, height: 5, borderRadius: 5, backgroundColor: '#39271B', borderWidth: 1, borderColor: '#D8C3A5', shadowColor: '#39271B', shadowOpacity: 0.4, shadowRadius: 2, elevation: 3 },
+  tokenBody: { position: 'absolute', bottom: 3, width: 9, height: 12, borderTopLeftRadius: 5, borderTopRightRadius: 5, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: '#80583D', borderWidth: 0.8, borderColor: '#E7D7C3' },
+  tokenHead: { position: 'absolute', top: 0, width: 7, height: 7, borderRadius: 4, backgroundColor: '#A96832', borderWidth: 0.8, borderColor: '#FDF6ED' },
+  ivoryTokenBase: { backgroundColor: '#8D8579', borderColor: '#FFFFFF' },
+  ivoryTokenBody: { backgroundColor: '#D8C3A5', borderColor: '#FFFFFF' },
+  ivoryTokenHead: { backgroundColor: '#FDF6ED', borderColor: '#D8C3A5' },
+  snakeBody: { position: 'absolute', height: 8, marginTop: -4, borderRadius: 8, borderWidth: 1.2, borderColor: '#E7D7C3', shadowColor: '#39271B', shadowOpacity: 0.28, shadowRadius: 2, elevation: 3 },
+  snakeHead: { position: 'absolute', width: 16, height: 13, borderRadius: 8, backgroundColor: '#A96832', borderWidth: 1.3, borderColor: '#E7D7C3', transform: [{ rotate: '-20deg' }], shadowColor: '#39271B', shadowOpacity: 0.28, shadowRadius: 3, elevation: 3 },
+  snakeEye: { position: 'absolute', top: 2, left: 4, width: 3, height: 3, borderRadius: 2, backgroundColor: '#FFFFFF', borderWidth: 0.5, borderColor: '#39271B' },
+  snakeSmile: { position: 'absolute', right: -4, top: 7, width: 6, height: 1, backgroundColor: '#80583D', transform: [{ rotate: '-20deg' }] },
+  snakeTail: { position: 'absolute', width: 5, height: 8, borderRadius: 4, backgroundColor: '#80583D', transform: [{ rotate: '35deg' }] },
   ladder: { position: 'absolute', width: 27, height: 84 },
-  ladderRail: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, borderRadius: 3, borderWidth: 1, borderColor: '#FFF0BC', backgroundColor: '#C9943C', shadowColor: '#492B0D', shadowOpacity: 0.7, shadowRadius: 2, elevation: 3 },
-  ladderRung: { position: 'absolute', left: 0, right: 0, height: 4, borderRadius: 3, borderWidth: 0.8, borderColor: '#FFF0BC', backgroundColor: '#D9AC56', shadowColor: '#492B0D', shadowOpacity: 0.6, shadowRadius: 2, elevation: 2 },
+  ladderRail: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, borderRadius: 3, borderWidth: 1, borderColor: '#FDF6ED', backgroundColor: '#80583D', shadowColor: '#39271B', shadowOpacity: 0.25, shadowRadius: 2, elevation: 2 },
+  ladderRung: { position: 'absolute', left: 0, right: 0, height: 4, borderRadius: 3, borderWidth: 0.8, borderColor: '#FDF6ED', backgroundColor: '#A96832', shadowColor: '#39271B', shadowOpacity: 0.22, shadowRadius: 2, elevation: 2 },
   dicePlacement: { position: 'absolute', left: '36%', bottom: 15, flexDirection: 'row', alignItems: 'center' },
-  dice: { width: 38, height: 38, padding: 4, borderRadius: 9, backgroundColor: '#B9A57D', borderWidth: 1, borderTopColor: '#FFF9E9', borderLeftColor: '#F8EFD9', borderRightColor: '#786443', borderBottomColor: '#655337', shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 6, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
-  diceFace: { flex: 1, borderRadius: 5, backgroundColor: '#FFF9E9', borderWidth: 1, borderColor: '#FFFFFF', shadowColor: '#6B5738', shadowOpacity: 0.22, shadowRadius: 2, shadowOffset: { width: 1, height: 1 }, elevation: 1 },
-  pip: { position: 'absolute', width: 5, height: 5, borderRadius: 3, backgroundColor: '#7F2522', borderWidth: 0.5, borderColor: '#541714', shadowColor: '#3D1915', shadowOpacity: 0.45, shadowRadius: 1, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
-  sparkOne: { position: 'absolute', top: 27, left: '44%', width: 3, height: 3, borderRadius: 2, backgroundColor: '#F2D18A', shadowColor: '#E9B852', shadowOpacity: 1, shadowRadius: 7, elevation: 3 },
-  sparkTwo: { position: 'absolute', top: 65, right: '7%', width: 3, height: 3, borderRadius: 2, backgroundColor: '#F2D18A', shadowColor: '#E9B852', shadowOpacity: 1, shadowRadius: 7, elevation: 3 },
-  sparkThree: { position: 'absolute', bottom: 35, left: '28%', width: 2, height: 2, borderRadius: 2, backgroundColor: '#F2D18A', shadowColor: '#E9B852', shadowOpacity: 1, shadowRadius: 5, elevation: 3 },
+  dice: { width: 38, height: 38, padding: 4, borderRadius: 9, backgroundColor: '#A96832', borderWidth: 1.2, borderTopColor: '#FDF6ED', borderLeftColor: '#E7D7C3', borderRightColor: '#80583D', borderBottomColor: '#39271B', shadowColor: '#39271B', shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  diceFace: { flex: 1, borderRadius: 5, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#FDF6ED', shadowColor: '#80583D', shadowOpacity: 0.18, shadowRadius: 2, shadowOffset: { width: 1, height: 1 }, elevation: 1 },
+  pip: { position: 'absolute', width: 5, height: 5, borderRadius: 3, backgroundColor: '#A96832', borderWidth: 0.5, borderColor: '#80583D', shadowColor: '#39271B', shadowOpacity: 0.25, shadowRadius: 1, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  sparkOne: { position: 'absolute', top: 27, left: '44%', width: 3, height: 3, borderRadius: 2, backgroundColor: '#D8C3A5', opacity: 0.5 },
+  sparkTwo: { position: 'absolute', top: 65, right: '7%', width: 3, height: 3, borderRadius: 2, backgroundColor: '#D8C3A5', opacity: 0.5 },
+  sparkThree: { position: 'absolute', bottom: 35, left: '28%', width: 2, height: 2, borderRadius: 2, backgroundColor: '#D8C3A5', opacity: 0.5 },
 });
