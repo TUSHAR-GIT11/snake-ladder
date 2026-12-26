@@ -8,6 +8,11 @@ let preferenceLoaded = false;
 let preferencePromise: Promise<boolean> | null = null;
 let preferenceRevision = 0;
 let audioPlayer: AudioPlayer | null = null;
+const stepAudioPlayers = new Map<AudioPlayer, () => void>();
+const pendingStepSounds = new Set<Promise<void>>();
+let stepSoundGeneration = 0;
+
+const STEP_SOUND_DURATION_MS = 600;
 
 export function loadSoundPreference() {
   if (preferencePromise) return preferencePromise;
@@ -36,7 +41,10 @@ export async function setSoundPreference(enabled: boolean) {
   soundEnabled = enabled;
   preferenceLoaded = true;
   preferencePromise = Promise.resolve(enabled);
-  if (!enabled) stopDiceRollSound();
+  if (!enabled) {
+    stopDiceRollSound();
+    stopStepSound();
+  }
   try {
     await AsyncStorage.setItem(SOUND_KEY, String(enabled));
   } catch (error) {
@@ -51,6 +59,17 @@ export function stopDiceRollSound() {
     void audioPlayer.seekTo(0);
   } catch (error) {
     console.warn('[sound] Dice-roll sound could not be stopped', error);
+  }
+}
+
+export function stopStepSound() {
+  stepSoundGeneration += 1;
+  for (const stopPlayer of stepAudioPlayers.values()) stopPlayer();
+}
+
+export async function waitForStepSounds() {
+  while (pendingStepSounds.size > 0) {
+    await Promise.all([...pendingStepSounds]);
   }
 }
 
@@ -74,5 +93,57 @@ export async function playDiceRollSound() {
     }, 700);
   } catch (error) {
     console.warn('[sound] Dice-roll sound could not be played', error);
+  }
+}
+
+export async function playStepSound() {
+  if (!preferenceLoaded) await loadSoundPreference();
+  if (!soundEnabled) return;
+
+  const generation = stepSoundGeneration;
+  let resolvePlayback!: () => void;
+  const playback = new Promise<void>((resolve) => {
+    resolvePlayback = resolve;
+  });
+  pendingStepSounds.add(playback);
+
+  try {
+    await setAudioModeAsync({
+      playsInSilentMode: true,
+      shouldPlayInBackground: false,
+      interruptionMode: 'mixWithOthers',
+    });
+    if (!soundEnabled || generation !== stepSoundGeneration) return;
+
+    const player = createAudioPlayer(require('../../assets/sounds/steps.wav'));
+    await new Promise<void>((resolve) => {
+      let timeout: ReturnType<typeof setTimeout>;
+      const finish = (stop = false) => {
+        clearTimeout(timeout);
+        stepAudioPlayers.delete(player);
+        if (stop) player.pause();
+        try {
+          player.release();
+        } catch (error) {
+          console.warn('[sound] Step sound player could not be released', error);
+        }
+        resolve();
+      };
+      stepAudioPlayers.set(player, () => finish(true));
+      timeout = setTimeout(() => finish(), STEP_SOUND_DURATION_MS);
+      try {
+        player.play();
+      } catch (error) {
+        stepAudioPlayers.delete(player);
+        clearTimeout(timeout);
+        player.release();
+        throw error;
+      }
+    });
+  } catch (error) {
+    console.warn('[sound] Step sound could not be played', error);
+  } finally {
+    pendingStepSounds.delete(playback);
+    resolvePlayback();
   }
 }

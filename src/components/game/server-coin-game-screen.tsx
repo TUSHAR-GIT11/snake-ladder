@@ -4,7 +4,7 @@ import { ActivityIndicator, BackHandler, StatusBar, Text, View, type LayoutChang
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Coins } from 'lucide-react-native';
-import { AnimatedDice, DICE_SPIN_DURATION_MS } from '@/components/game/animated-dice';
+import { AnimatedDice, DICE_SPIN_DURATION_MS, DICE_TO_TOKEN_DELAY_MS } from '@/components/game/animated-dice';
 import { FriendsBoard } from '@/components/game/friends-board';
 import { GamePlayerCards, GameStatusPanel } from '@/components/game/game-mode-screen';
 import { HomeBackground } from '@/components/home/home-background';
@@ -29,7 +29,7 @@ import {
   rollCoinGame,
   type CoinGameState,
 } from '@/services/coin-games';
-import { playDiceRollSound } from '@/lib/dice-sound';
+import { playDiceRollSound, playStepSound, stopStepSound, waitForStepSounds } from '@/lib/dice-sound';
 
 const AI_TURN_DELAY_MS = 850;
 
@@ -122,6 +122,7 @@ export function ServerCoinGameScreen({
     return () => {
       clearTimeout(initialRequest);
       clearInterval(interval);
+      stopStepSound();
     };
   }, [refreshGame]);
 
@@ -222,12 +223,14 @@ export function ServerCoinGameScreen({
             [turn.player_seat]: turn.from_position,
           }));
           await wait(DICE_SPIN_DURATION_MS);
+          await wait(DICE_TO_TOKEN_DELAY_MS);
           if (exitRequested.current) return;
 
           const rolledPosition = turn.from_position + turn.dice_roll <= 100
             ? turn.from_position + turn.dice_roll
             : turn.from_position;
           for (let position = turn.from_position + 1; position <= rolledPosition; position += 1) {
+            void playStepSound();
             setDisplayPositions((positions) => ({
               ...positions,
               [turn.player_seat]: position,
@@ -271,6 +274,7 @@ export function ServerCoinGameScreen({
         setIsAnimating(false);
       }
     } finally {
+      await waitForStepSounds();
       actionInFlight.current = false;
       if (!exitRequested.current) setIsRolling(false);
     }
@@ -278,6 +282,7 @@ export function ServerCoinGameScreen({
 
   const exitGame = useCallback(async () => {
     if (exitInFlight.current) return;
+    stopStepSound();
     exitInFlight.current = true;
     exitRequested.current = true;
     setIsExiting(true);

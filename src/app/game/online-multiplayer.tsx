@@ -276,7 +276,7 @@ export default function OnlineMultiplayerScreen() {
               accessibilityRole="button"
               accessibilityLabel="Join Room. Enter a room code to join a game."
             >
-              <LinearGradient colors={['#D7B493', '#B77A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 48, width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: '#E7D7C3' }}>
+              <LinearGradient colors={['#C98A43', '#A96832', '#8C5535']} locations={[0, 0.62, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 48, width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: '#D7B493' }}>
                 <LogIn size={22} color="#FFFFFF" strokeWidth={2.2} />
               </LinearGradient>
               <View className="ml-3.5 flex-1">

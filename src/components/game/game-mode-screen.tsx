@@ -19,7 +19,7 @@ import { FriendsBoard } from '@/components/game/friends-board';
 import { WinnerPanel } from '@/components/game/winner-panel';
 import { HomeBackground } from '@/components/home/home-background';
 import { BackButton } from '@/components/ui/back-button';
-import { AnimatedDice, DICE_DOTS, DICE_SPIN_DURATION_MS } from '@/components/game/animated-dice';
+import { AnimatedDice, DICE_DOTS, DICE_SPIN_DURATION_MS, DICE_TO_TOKEN_DELAY_MS } from '@/components/game/animated-dice';
 import { ExitGameConfirmationModal } from '@/components/modals/exit-game-confirmation-modal';
 import { useAuth } from '@/contexts/auth-context';
 import { useCoinWallet } from '@/contexts/coin-wallet-context';
@@ -33,7 +33,7 @@ import {
   type Player,
 } from '@/lib/game/friends-game';
 import { saveGameResult } from '@/services/game-results';
-import { playDiceRollSound } from '@/lib/dice-sound';
+import { playDiceRollSound, playStepSound, stopStepSound, waitForStepSounds } from '@/lib/dice-sound';
 
 const AVATAR_COLORS = ['#55B6FA', '#F34243', '#3FCB6E', '#FFC229'];
 const AI_TURN_DELAY_MS = 850;
@@ -518,6 +518,7 @@ export function GameModeScreen({
   };
 
   const startGame = useCallback(async () => {
+    stopStepSound();
     if (isAiMode && !isGuest) {
       try {
         const balance = await refreshBalance();
@@ -578,7 +579,6 @@ export function GameModeScreen({
   const rollDice = useCallback(async () => {
     if (!players.length || placements.length >= players.length - 1 || movementLock.current) return;
 
-    const rollStartedAt = Date.now();
     movementLock.current = true;
     setIsMoving(true);
     const activeGameSession = gameSessionRef.current;
@@ -591,6 +591,9 @@ export function GameModeScreen({
       void playDiceRollSound();
       setDice(roll);
       setRollKey((key) => key + 1);
+      await wait(DICE_SPIN_DURATION_MS);
+      await wait(DICE_TO_TOKEN_DELAY_MS);
+      if (gameSessionRef.current !== activeGameSession) return;
 
       const landingPosition = player.position + roll;
       if (landingPosition > 100) {
@@ -604,6 +607,7 @@ export function GameModeScreen({
 
       for (let position = player.position + 1; position <= landingPosition; position += 1) {
         if (gameSessionRef.current !== activeGameSession) return;
+        void playStepSound();
         setPlayers((currentPlayers) =>
           currentPlayers.map((currentPlayer) =>
             currentPlayer.id === player.id ? { ...currentPlayer, position } : currentPlayer,
@@ -640,13 +644,10 @@ export function GameModeScreen({
         placements.map((placedPlayer) => placedPlayer.id),
       ));
     } finally {
+      await waitForStepSounds();
       if (gameSessionRef.current === activeGameSession) {
-        const animationRemaining = DICE_SPIN_DURATION_MS - (Date.now() - rollStartedAt);
-        if (animationRemaining > 0) await wait(animationRemaining);
-        if (gameSessionRef.current === activeGameSession) {
-          movementLock.current = false;
-          setIsMoving(false);
-        }
+        movementLock.current = false;
+        setIsMoving(false);
       }
     }
   }, [currentTurn, placements, players]);
@@ -667,6 +668,7 @@ export function GameModeScreen({
     setExitConfirmationVisible(false);
   }, []);
   const exitGame = useCallback(() => {
+    stopStepSound();
     gameSessionRef.current += 1;
     movementLock.current = false;
     setExitConfirmationVisible(false);

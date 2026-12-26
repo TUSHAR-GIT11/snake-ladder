@@ -4,10 +4,10 @@ import { Alert, AppState, ScrollView, StatusBar, Text, View } from 'react-native
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  Bell,
   Bot,
   Coins,
   Globe2,
+  LogIn,
   UsersRound,
 } from 'lucide-react-native';
 import { GameModeCard } from '@/components/home/game-mode-card';
@@ -70,16 +70,6 @@ export default function HomeScreen() {
               </View>
             </View>
             <View className="flex-row items-center">
-              <Pressable
-                className="relative mr-2 h-[44px] w-[44px] items-center justify-center rounded-full border border-[#D8C3A5] bg-white"
-                style={{ shadowColor: '#A96832', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}
-                onPress={() => Alert.alert('You’re all caught up', 'New game notifications will show up here.')}
-                accessibilityRole="button"
-                accessibilityLabel="Notifications"
-              >
-                <Bell size={19} color="#A96832" strokeWidth={2} />
-                <View className="absolute right-[9px] top-[8px] h-[7px] w-[7px] rounded-full border-2 border-white bg-[#A96832]" />
-              </Pressable>
               <View
                 className="h-[40px] w-[76px] flex-row items-center rounded-full border border-[#D8C3A5] bg-white px-1"
                 style={{ shadowColor: '#A96832', shadowOpacity: 0.12, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}
@@ -98,7 +88,28 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View className="mb-5 -mx-5">
+          {(isGuest || !user) ? (
+            <View className="mb-4 h-[36px] flex-row items-center pl-[61px]">
+              <Pressable
+                onPress={() => router.push('/login')}
+                accessibilityRole="button"
+                accessibilityLabel="Sign in to play online"
+                className="h-[36px] flex-row items-center justify-center rounded-full bg-[#A96832] px-3"
+                style={{
+                  shadowColor: '#80583D',
+                  shadowOpacity: 0.16,
+                  shadowRadius: 6,
+                  shadowOffset: { width: 0, height: 3 },
+                  elevation: 4,
+                }}
+              >
+                <LogIn size={15} color="#FFFFFF" strokeWidth={2.4} />
+                <Text className="ml-1.5 text-[12px] font-extrabold text-white">Sign in to play online</Text>
+              </Pressable>
+            </View>
+          ) : null}
+
+          <View className="mb-8 -mx-5">
             <HomeGameBanner />
           </View>
 
@@ -138,8 +149,9 @@ export default function HomeScreen() {
               eyebrow="THE WORLD IS YOUR BOARD"
               icon={Globe2}
               iconColors={['#C98A43', '#A96832']}
+              locked={isGuest || !user}
               onPress={() => {
-                if (isGuest) {
+                if (isGuest || !user) {
                   Alert.alert('Sign in to play online', 'Online Multiplayer requires an account.', [
                     { text: 'Not now', style: 'cancel' },
                     { text: 'Sign in', onPress: () => router.push('/login') },

@@ -13,7 +13,7 @@ import { fetchMatchHistory, type MatchRecord } from '@/services/game-history';
 type HistoryFilter = 'all' | 'wins' | 'other';
 
 function formatDate(value: string | null) {
-  if (!value) return 'Date unavailable';
+  if (!value) return 'Date unavailable'
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Date unavailable';
   return date.toLocaleDateString(undefined, {

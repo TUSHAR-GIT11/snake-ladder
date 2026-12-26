@@ -2,7 +2,7 @@ import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useEffect } from 'react';
 import { Text, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, LockKeyhole } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   Easing,
@@ -19,6 +19,7 @@ type GameModeCardProps = {
   eyebrow: string;
   icon: LucideIcon;
   iconColors: readonly [string, string];
+  locked?: boolean;
   onPress: () => void;
 };
 
@@ -29,6 +30,7 @@ export function GameModeCard({
   eyebrow,
   icon: Icon,
   iconColors,
+  locked = false,
   onPress,
 }: GameModeCardProps) {
   const entrance = useSharedValue(0);
@@ -71,8 +73,12 @@ export function GameModeCard({
           <Text className="text-[15px] font-extrabold tracking-[-0.2px] text-[#241B14]">{title}</Text>
           <Text className="mt-0.5 text-[11px] text-[#8D8579]">{subtitle}</Text>
         </View>
-        <View className="ml-2 h-8 w-8 items-center justify-center rounded-full border border-[#E7D7C3] bg-[#FBF4EA]">
-          <ChevronRight size={17} color="#A96832" />
+        <View className={`ml-2 h-8 w-8 items-center justify-center rounded-full border ${locked ? 'border-[#CDAE8B] bg-[#F5EBDD]' : 'border-[#E7D7C3] bg-[#FBF4EA]'}`}>
+          {locked ? (
+            <LockKeyhole size={15} color="#A96832" strokeWidth={2.2} />
+          ) : (
+            <ChevronRight size={17} color="#A96832" />
+          )}
         </View>
       </Pressable>
     </Animated.View>

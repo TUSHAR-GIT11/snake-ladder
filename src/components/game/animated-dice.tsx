@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 export const DICE_SPIN_DURATION_MS = 700;
+export const DICE_TO_TOKEN_DELAY_MS = 800;
 
 export const DICE_DOTS: Record<number, number[]> = {
   1: [4],

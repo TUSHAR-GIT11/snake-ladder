@@ -2,7 +2,7 @@ import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useEffect, useState } from 'react';
 import { Alert, Animated, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
-import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react-native';
+import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, CloudOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HomeBackground } from '@/components/home/home-background';
 import { useAuth } from '@/contexts/auth-context';
@@ -164,7 +164,10 @@ export default function LoginScreen() {
             <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.5} />
           </Pressable>
 
-          <Pressable onPress={() => void continueAsGuest()} className="mt-3 h-[52px] items-center justify-center rounded-2xl border border-[#D8C3A5] bg-white" accessibilityRole="button">
+          <Pressable onPress={() => void continueAsGuest()} className="mt-3 h-[52px] flex-row items-center justify-center rounded-2xl border border-[#D8C3A5] bg-white" accessibilityRole="button">
+            <View className="mr-2 h-[30px] w-[30px] items-center justify-center rounded-full border border-[#E7D7C3] bg-[#FFF8F2]">
+              <CloudOff size={16} color="#A96832" strokeWidth={2} />
+            </View>
             <Text className="text-[14px] font-extrabold text-[#A96832]">Play Offline as Guest</Text>
           </Pressable>
 

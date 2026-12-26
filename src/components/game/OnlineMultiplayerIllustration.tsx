@@ -80,8 +80,8 @@ export function OnlineMultiplayerIllustration() {
         <Ellipse cx="66" cy="147" rx="31" ry="31" fill="#06372F" fillOpacity="0.12" />
         <Circle cx="66" cy="147" r="27" fill="url(#gold)" />
         <Circle cx="66" cy="147" r="22" fill="#FFF8E8" />
-        <Circle cx="66" cy="141" r="7" fill="#A96832" />
-        <Path d="M52 161c2-10 8-15 14-15s12 5 14 15" fill="#B77A48" />
+        <Circle cx="66" cy="141" r="7" fill="#062F2A" />
+        <Path d="M52 161c2-10 8-15 14-15s12 5 14 15" fill="#1A5A4A" />
         <Circle cx="66" cy="147" r="27" fill="none" stroke="#FFF1A4" strokeOpacity="0.42" strokeWidth="2" />
       </G>
 
