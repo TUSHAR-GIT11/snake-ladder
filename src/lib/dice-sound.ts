@@ -8,11 +8,26 @@ let preferenceLoaded = false;
 let preferencePromise: Promise<boolean> | null = null;
 let preferenceRevision = 0;
 let audioPlayer: AudioPlayer | null = null;
+let audioModePromise: Promise<void> | null = null;
 const stepAudioPlayers = new Map<AudioPlayer, () => void>();
 const pendingStepSounds = new Set<Promise<void>>();
 let stepSoundGeneration = 0;
 
 const STEP_SOUND_DURATION_MS = 600;
+
+function configureAudioMode() {
+  if (!audioModePromise) {
+    audioModePromise = setAudioModeAsync({
+      playsInSilentMode: true,
+      shouldPlayInBackground: false,
+      interruptionMode: 'mixWithOthers',
+    }).catch((error: unknown) => {
+      audioModePromise = null;
+      throw error;
+    });
+  }
+  return audioModePromise;
+}
 
 export function loadSoundPreference() {
   if (preferencePromise) return preferencePromise;
@@ -78,11 +93,7 @@ export async function playDiceRollSound() {
   if (!soundEnabled) return;
 
   try {
-    await setAudioModeAsync({
-      playsInSilentMode: true,
-      shouldPlayInBackground: false,
-      interruptionMode: 'mixWithOthers',
-    });
+    await configureAudioMode();
     if (!audioPlayer) {
       audioPlayer = createAudioPlayer(require('../../assets/sounds/dice_roll_sound.wav'));
     }
@@ -108,11 +119,7 @@ export async function playStepSound() {
   pendingStepSounds.add(playback);
 
   try {
-    await setAudioModeAsync({
-      playsInSilentMode: true,
-      shouldPlayInBackground: false,
-      interruptionMode: 'mixWithOthers',
-    });
+    await configureAudioMode();
     if (!soundEnabled || generation !== stepSoundGeneration) return;
 
     const player = createAudioPlayer(require('../../assets/sounds/steps.wav'));
@@ -121,7 +128,13 @@ export async function playStepSound() {
       const finish = (stop = false) => {
         clearTimeout(timeout);
         stepAudioPlayers.delete(player);
-        if (stop) player.pause();
+        if (stop) {
+          try {
+            player.pause();
+          } catch (error) {
+            console.warn('[sound] Step sound could not be stopped', error);
+          }
+        }
         try {
           player.release();
         } catch (error) {
@@ -132,7 +145,16 @@ export async function playStepSound() {
       stepAudioPlayers.set(player, () => finish(true));
       timeout = setTimeout(() => finish(), STEP_SOUND_DURATION_MS);
       try {
-        player.play();
+        void player.seekTo(0).then(() => {
+          if (!soundEnabled || generation !== stepSoundGeneration) {
+            finish();
+            return;
+          }
+          player.play();
+        }).catch((error: unknown) => {
+          console.warn('[sound] Step sound could not seek to start', error);
+          finish();
+        });
       } catch (error) {
         stepAudioPlayers.delete(player);
         clearTimeout(timeout);

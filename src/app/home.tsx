@@ -16,7 +16,7 @@ import { HomeGameBanner } from '@/components/home/home-game-banner';
 import { useAuth } from '@/contexts/auth-context';
 import { useCoinWallet } from '@/contexts/coin-wallet-context';
 import { getTimeOfDayGreeting } from '@/lib/time-of-day-greeting';
-import { GuestAvatar, ProfileAvatar } from '@/components/ui/profile-avatar';
+import { ProfileAvatar } from '@/components/ui/profile-avatar';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -40,8 +40,12 @@ export default function HomeScreen() {
           className="flex-1"
           contentContainerStyle={{ flexGrow: 0, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 0 }}
           showsVerticalScrollIndicator={false}
+          scrollEnabled={!(isGuest || !user)}
+          bounces={!(isGuest || !user)}
+          alwaysBounceVertical={false}
+          nestedScrollEnabled={false}
         >
-          <View className="mb-6 flex-row items-center justify-between">
+          <View className={`${isGuest || !user ? 'mb-3' : 'mb-6'} flex-row items-center justify-between`}>
             <View className="flex-row items-center">
               <Pressable
                 className="mr-3 h-[48px] w-[48px] items-center justify-center rounded-full border border-[#E7D7C3] bg-white"
@@ -51,7 +55,7 @@ export default function HomeScreen() {
                 onPress={() => router.push('/profile')}
               >
                 {isGuest || !user ? (
-                  <GuestAvatar size={46} />
+                  <ProfileAvatar name="Guest Player" selection="avatar1" size={46} />
                 ) : (
                   <ProfileAvatar
                     name={
@@ -80,7 +84,7 @@ export default function HomeScreen() {
                   <View className="h-[24px] w-[24px] items-center justify-center rounded-full border border-[#E7D7C3] bg-[#FBF4EA]">
                     <Coins size={13} color="#A96832" strokeWidth={2.2} />
                   </View>
-                  <Text className="ml-1 max-w-[36px] text-[12px] font-black text-[#241B14]" numberOfLines={1}>
+                  <Text className="ml-1.5 max-w-[36px] text-[12px] font-black text-[#241B14]" numberOfLines={1}>
                     {coinBalance === null ? '--' : coinBalance.toLocaleString()}
                   </Text>
                 </View>
@@ -89,7 +93,10 @@ export default function HomeScreen() {
           </View>
 
           {(isGuest || !user) ? (
-            <View className="mb-4 h-[36px] flex-row items-center pl-[61px]">
+            <View
+              className="mb-1 h-[36px] flex-row items-center pl-[61px]"
+              style={{ transform: [{ translateY: -10 }] }}
+            >
               <Pressable
                 onPress={() => router.push('/login')}
                 accessibilityRole="button"
@@ -109,12 +116,15 @@ export default function HomeScreen() {
             </View>
           ) : null}
 
-          <View className="mb-8 -mx-5">
+          <View
+            className="mb-6 -mx-5"
+            style={isGuest || !user ? { transform: [{ translateY: -10 }] } : undefined}
+          >
             <HomeGameBanner />
           </View>
 
-          <View>
-            <View className="mb-4 flex-row items-end justify-between">
+          <View style={isGuest || !user ? { transform: [{ translateY: -10 }] } : undefined}>
+            <View className={`${isGuest || !user ? 'mb-3' : 'mb-4'} flex-row items-end justify-between`}>
               <View>
                 <Text className="text-[20px] font-black tracking-[-0.4px] text-[#241B14]">Choose game mode</Text>
                 <Text className="mt-1 text-[12px] text-[#8D8579]">Every roll starts a new story.</Text>
@@ -150,6 +160,7 @@ export default function HomeScreen() {
               icon={Globe2}
               iconColors={['#C98A43', '#A96832']}
               locked={isGuest || !user}
+              decoration
               onPress={() => {
                 if (isGuest || !user) {
                   Alert.alert('Sign in to play online', 'Online Multiplayer requires an account.', [
@@ -163,7 +174,6 @@ export default function HomeScreen() {
             />
           </View>
         </ScrollView>
-
       </View>
     </SafeAreaView>
   );

@@ -1,6 +1,7 @@
 import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, StatusBar, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/contexts/auth-context';
@@ -8,7 +9,10 @@ import { GameModeScreen } from '@/components/game/game-mode-screen';
 import { ServerCoinGameScreen } from '@/components/game/server-coin-game-screen';
 import { HomeBackground } from '@/components/home/home-background';
 import { ExitGameConfirmationModal } from '@/components/modals/exit-game-confirmation-modal';
-import { abandonCoinGame, newCoinGameRequestId, startAiCoinGame } from '@/services/coin-games';
+import { ResumeMatchModal } from '@/components/modals/resume-match-modal';
+import { abandonCoinGame, fetchCoinGameState, getActiveAiCoinGame, newCoinGameRequestId, startAiCoinGame } from '@/services/coin-games';
+
+const AI_ROOM_KEY_PREFIX = 'snake-ladders:active-ai-room:v1:';
 
 function isDefinitiveStartRejection(error: unknown) {
   return typeof error === 'object'
@@ -25,6 +29,8 @@ export default function PlayVsAiRoute() {
 
 function AuthenticatedPlayVsAiRoute() {
   const router = useRouter();
+  const { user } = useAuth();
+  const userId = user?.id;
   const requestId = useRef(newCoinGameRequestId());
   const startInFlight = useRef(false);
   const exitRequested = useRef(false);
@@ -34,6 +40,8 @@ function AuthenticatedPlayVsAiRoute() {
   const [exitConfirmationVisible, setExitConfirmationVisible] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
   const [exitError, setExitError] = useState<string | null>(null);
+  const [resumeRoomId, setResumeRoomId] = useState<string | null>(null);
+  const [resumePromptVisible, setResumePromptVisible] = useState(false);
 
   const startGame = useCallback(async (forExit = false) => {
     if (startInFlight.current || (exitRequested.current && !forExit)) return;
@@ -43,6 +51,7 @@ function AuthenticatedPlayVsAiRoute() {
     let startedRoomId: string | null = null;
     try {
       startedRoomId = await startAiCoinGame(requestId.current);
+      await AsyncStorage.setItem(`${AI_ROOM_KEY_PREFIX}${userId}`, startedRoomId);
       if (exitRequested.current) {
         await abandonCoinGame(startedRoomId);
         router.back();
@@ -66,7 +75,7 @@ function AuthenticatedPlayVsAiRoute() {
       setIsStarting(false);
       setIsExiting(false);
     }
-  }, [router]);
+  }, [router, userId]);
 
   const requestExitConfirmation = useCallback(() => {
     setExitError(null);
@@ -95,9 +104,62 @@ function AuthenticatedPlayVsAiRoute() {
   }, [startGame]);
 
   useEffect(() => {
-    const timer = setTimeout(() => void startGame(), 0);
-    return () => clearTimeout(timer);
-  }, [startGame]);
+    if (!userId) return;
+    let active = true;
+    void (async () => {
+      const key = `${AI_ROOM_KEY_PREFIX}${userId}`;
+      const savedRoomId = await AsyncStorage.getItem(key);
+      if (!active) return;
+      const candidateRoomId = savedRoomId ?? await getActiveAiCoinGame();
+      if (!active) return;
+      if (candidateRoomId) {
+        try {
+          const savedGame = await fetchCoinGameState(candidateRoomId);
+          if (!active) return;
+          const belongsToUser = savedGame.creator_user_id === userId
+            && savedGame.players.some((player) => player.user_id === userId && !player.left_at);
+          if (savedGame.game_mode === 'ai' && savedGame.status === 'active' && belongsToUser) {
+            await AsyncStorage.setItem(key, candidateRoomId);
+            setResumeRoomId(candidateRoomId);
+            setResumePromptVisible(true);
+            setIsStarting(false);
+            return;
+          }
+        } catch (lookupError) {
+          console.error('[ai-game] Could not validate cached match', lookupError);
+        }
+        await AsyncStorage.removeItem(key);
+      }
+      if (active) void startGame();
+    })().catch((lookupError: unknown) => {
+      console.error('[ai-game] Could not restore cached match', lookupError);
+      if (active) void startGame();
+    });
+    return () => { active = false; };
+  }, [startGame, userId]);
+
+  const resumePreviousGame = useCallback(() => {
+    if (!resumeRoomId) return;
+    setResumePromptVisible(false);
+    setRoomId(resumeRoomId);
+  }, [resumeRoomId]);
+
+  const startNewAfterResumePrompt = useCallback(async () => {
+    if (!resumeRoomId || !userId) return;
+    setResumePromptVisible(false);
+    setIsStarting(true);
+    setError(null);
+    try {
+      await abandonCoinGame(resumeRoomId);
+      await AsyncStorage.removeItem(`${AI_ROOM_KEY_PREFIX}${userId}`);
+      requestId.current = newCoinGameRequestId();
+      setResumeRoomId(null);
+      void startGame();
+    } catch (newGameError) {
+      setError(newGameError instanceof Error ? newGameError.message : 'Could not replace the previous game.');
+      setIsStarting(false);
+    }
+  }, [resumeRoomId, startGame, userId]);
 
   useEffect(() => {
     if (roomId) return;
@@ -117,6 +179,14 @@ function AuthenticatedPlayVsAiRoute() {
         onExit={() => router.back()}
       />
     );
+  }
+
+  if (resumePromptVisible) {
+    return <SafeAreaView style={{ flex: 1, backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+      <StatusBar barStyle="dark-content" />
+      <HomeBackground />
+      <ResumeMatchModal visible onResume={resumePreviousGame} onNewGame={() => void startNewAfterResumePrompt()} />
+    </SafeAreaView>;
   }
 
   return (

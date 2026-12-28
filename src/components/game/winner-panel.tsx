@@ -17,7 +17,6 @@ export function WinnerPanel({
   onHome,
   coinReward = null,
   coinBalance = null,
-  guestMode = false,
   aiMode = false,
   aiHumanWon = false,
 }: {
@@ -31,7 +30,6 @@ export function WinnerPanel({
   coinReward?: CoinGameReward | null;
   coinBalance?: number | null;
   showUnverifiedRewardsNotice?: boolean;
-  guestMode?: boolean;
   aiMode?: boolean;
   aiHumanWon?: boolean;
 }) {
@@ -141,9 +139,6 @@ export function WinnerPanel({
               <Text className="text-[12px] font-bold text-[#806F60]">Saving match result…</Text>
             ) : (
               <>
-                <Text accessibilityLiveRegion="polite" className="text-center text-[12px] font-bold text-[#54745B]">
-                  {guestMode ? 'Played locally' : 'Match result saved'}
-                </Text>
                 {coinReward ? (
                   <Animated.View
                     accessibilityLiveRegion="polite"

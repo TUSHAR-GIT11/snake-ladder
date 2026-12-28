@@ -2,7 +2,7 @@ import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useEffect } from 'react';
 import { Text, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { ChevronRight, LockKeyhole } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Dices, LockKeyhole } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   Easing,
@@ -20,6 +20,7 @@ type GameModeCardProps = {
   icon: LucideIcon;
   iconColors: readonly [string, string];
   locked?: boolean;
+  decoration?: boolean;
   onPress: () => void;
 };
 
@@ -31,6 +32,7 @@ export function GameModeCard({
   icon: Icon,
   iconColors,
   locked = false,
+  decoration = false,
   onPress,
 }: GameModeCardProps) {
   const entrance = useSharedValue(0);
@@ -53,7 +55,7 @@ export function GameModeCard({
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`${title}. ${subtitle}`}
-        className="mb-3 min-h-[82px] flex-row items-center rounded-[28px] border border-[#D8C3A5] bg-white px-3.5 py-3"
+        className="mb-3 min-h-[82px] flex-row items-center rounded-[28px] border border-[#A96832] bg-white px-3.5 py-3"
         style={({ pressed }) => ({
           backgroundColor: '#FFFFFF',
           borderWidth: 1,
@@ -81,6 +83,20 @@ export function GameModeCard({
           )}
         </View>
       </Pressable>
+      {decoration ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ height: 18, width: 210, maxWidth: '70%', marginTop: 8, marginBottom: 4, flexDirection: 'row', alignItems: 'center', alignSelf: 'center' }}
+        >
+          <View style={{ flex: 1, height: 1, backgroundColor: '#A96832' }} />
+          <ChevronRight size={12} color="#A96832" strokeWidth={2.4} />
+          <Dices size={18} color="#A96832" strokeWidth={1.8} style={{ marginHorizontal: 5 }} />
+          <ChevronLeft size={12} color="#A96832" strokeWidth={2.4} />
+          <View style={{ flex: 1, height: 1, backgroundColor: '#A96832' }} />
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
+

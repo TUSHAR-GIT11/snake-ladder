@@ -21,6 +21,7 @@ import { HomeBackground } from '@/components/home/home-background';
 import { BackButton } from '@/components/ui/back-button';
 import { AnimatedDice, DICE_DOTS, DICE_SPIN_DURATION_MS, DICE_TO_TOKEN_DELAY_MS } from '@/components/game/animated-dice';
 import { ExitGameConfirmationModal } from '@/components/modals/exit-game-confirmation-modal';
+import { ResumeMatchModal } from '@/components/modals/resume-match-modal';
 import { useAuth } from '@/contexts/auth-context';
 import { useCoinWallet } from '@/contexts/coin-wallet-context';
 import { AI_MINIMUM_BALANCE } from '@/services/coin-economy';
@@ -34,6 +35,7 @@ import {
 } from '@/lib/game/friends-game';
 import { saveGameResult } from '@/services/game-results';
 import { playDiceRollSound, playStepSound, stopStepSound, waitForStepSounds } from '@/lib/dice-sound';
+import { discardAiMatchDraft, loadAiMatchDraft, saveAiMatchDraft, type AiMatchDraft } from '@/services/ai-match-draft';
 
 const AVATAR_COLORS = ['#55B6FA', '#F34243', '#3FCB6E', '#FFC229'];
 const AI_TURN_DELAY_MS = 850;
@@ -497,6 +499,9 @@ export function GameModeScreen({
   const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'error'>('saving');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [exitConfirmationVisible, setExitConfirmationVisible] = useState(false);
+  const [resumeDraft, setResumeDraft] = useState<AiMatchDraft | null>(null);
+  const [resumePromptReady, setResumePromptReady] = useState(!isAiMode);
+  const [resumePromptVisible, setResumePromptVisible] = useState(false);
   const [clientMatchId, setClientMatchId] = useState(() => createClientMatchId());
   const clientMatchIdRef = useRef(clientMatchId);
   const matchStartedAt = useRef<number | null>(null);
@@ -573,8 +578,73 @@ export function GameModeScreen({
   useEffect(() => {
     if (!isAiMode || (!user?.id && !isGuest) || aiStartChecked.current) return;
     aiStartChecked.current = true;
-    void startGame();
+    if (!isGuest) {
+      const timer = setTimeout(() => void startGame(), 0);
+      return () => clearTimeout(timer);
+    }
+    let active = true;
+    void loadAiMatchDraft().then((draft) => {
+      if (!active) return;
+      if (draft) {
+        setResumeDraft(draft);
+        setResumePromptVisible(true);
+        setResumePromptReady(true);
+      } else {
+        setResumePromptReady(true);
+        void startGame();
+      }
+    }).catch((error: unknown) => {
+      console.error('[ai-game] Could not load unfinished match', error);
+      if (active) {
+        setResumePromptReady(true);
+        void startGame();
+      }
+    });
+    return () => { active = false; };
   }, [isAiMode, isGuest, startGame, user?.id]);
+
+  const resumePreviousGame = useCallback(() => {
+    if (!resumeDraft) return;
+    setPlayers(resumeDraft.players);
+    setCurrentTurn(resumeDraft.currentTurn);
+    setDice(resumeDraft.dice);
+    setRollKey(resumeDraft.rollKey);
+    setPlacements(resumeDraft.placements);
+    setIsMoving(false);
+    clientMatchIdRef.current = resumeDraft.clientMatchId;
+    setClientMatchId(resumeDraft.clientMatchId);
+    matchStartedAt.current = resumeDraft.startedAt;
+    matchCompletedAt.current = null;
+    saveAttempted.current = false;
+    setSaveStatus('saving');
+    setSaveError(null);
+    movementLock.current = false;
+    setStarted(true);
+    setResumePromptVisible(false);
+    setResumePromptReady(true);
+  }, [resumeDraft]);
+
+  const startNewAfterResumePrompt = useCallback(() => {
+    setResumePromptVisible(false);
+    setResumeDraft(null);
+    void discardAiMatchDraft().catch((error: unknown) => console.error('[ai-game] Could not discard unfinished match', error));
+    setResumePromptReady(true);
+    void startGame();
+  }, [startGame]);
+
+  useEffect(() => {
+    if (!isAiMode || !isGuest || !started || isMoving || matchCompletedAt.current) return;
+    void saveAiMatchDraft({
+      version: 1,
+      clientMatchId,
+      startedAt: matchStartedAt.current ?? Date.now(),
+      players,
+      currentTurn,
+      dice,
+      rollKey,
+      placements,
+    }).catch((error: unknown) => console.error('[ai-game] Could not save unfinished match', error));
+  }, [clientMatchId, currentTurn, dice, isAiMode, isGuest, isMoving, placements, players, rollKey, started]);
 
   const rollDice = useCallback(async () => {
     if (!players.length || placements.length >= players.length - 1 || movementLock.current) return;
@@ -746,11 +816,14 @@ export function GameModeScreen({
 
   useEffect(() => {
     if (!matchIsOver) return;
+    if (isAiMode && isGuest) {
+      void discardAiMatchDraft().catch((error: unknown) => console.error('[ai-game] Could not clear completed match draft', error));
+    }
     const timeout = setTimeout(() => {
       void saveCompletedMatch();
     }, 0);
     return () => clearTimeout(timeout);
-  }, [matchIsOver, saveCompletedMatch]);
+  }, [isAiMode, isGuest, matchIsOver, saveCompletedMatch]);
 
   if (matchIsOver) {
     return (
@@ -765,7 +838,6 @@ export function GameModeScreen({
           onPlayAgain={() => void startGame()}
           onHome={() => router.replace('/home')}
           coinBalance={coinBalance}
-          guestMode={isGuest}
           aiMode={isAiMode}
           aiHumanWon={isAiMode ? finalPlacements[0]?.id === 0 : false}
         />
@@ -773,11 +845,21 @@ export function GameModeScreen({
     );
   }
 
-  if (isAiMode && !started) {
+  if (isAiMode && !started && !resumePromptReady) {
     return (
       <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
         <StatusBar barStyle="dark-content" />
         <Text style={{ color: '#241B14', fontSize: 17, fontWeight: '900' }}>Checking coin balance…</Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (isAiMode && !started) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#FDF6ED' }} edges={['top', 'bottom']}>
+        <StatusBar barStyle="dark-content" />
+        <HomeBackground />
+        <ResumeMatchModal visible={resumePromptVisible} onResume={resumePreviousGame} onNewGame={startNewAfterResumePrompt} />
       </SafeAreaView>
     );
   }

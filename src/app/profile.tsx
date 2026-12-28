@@ -17,6 +17,7 @@ import {
   Gamepad2,
   Gift,
   Globe2,
+  LogIn,
   Pencil,
   Settings2,
   Share2,
@@ -113,7 +114,7 @@ function Panel({ children, style }: { children: React.ReactNode; style?: object 
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const userId = user?.id;
   const { balance } = useCoinWallet();
   const [isLoading, setIsLoading] = useState(true);
@@ -428,68 +429,98 @@ export default function ProfileScreen() {
         </Panel>
 
         <SectionHeading title="Invite a Friend" />
-        <LinearGradient
-          colors={['#FFFFFF', '#FFFDFC']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{ borderRadius: 20, borderWidth: 1, borderColor: '#D8C3A5', padding: 15 }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: 'rgba(244,199,107,0.12)' }}>
-              <Share2 size={20} color={GameTheme.gold} />
-            </View>
-            <View style={{ flex: 1, marginLeft: 11 }}>
-              <Text style={{ color: '#241B14', fontSize: 13, fontWeight: '900' }}>Share your referral code</Text>
-              <Text style={{ marginTop: 3, color: '#241B14', fontSize: 10, lineHeight: 14 }}>
-                Earn 100 coins when a friend confirms their account; they get 50 too.
-              </Text>
-            </View>
-          </View>
-          <View style={{ marginTop: 13, flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: 1, borderColor: 'rgba(123,94,39,0.14)', backgroundColor: 'rgba(255,249,233,0.65)', padding: 11 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: '#241B14', fontSize: 9, fontWeight: '800', letterSpacing: 1 }}>YOUR REFERRAL CODE</Text>
-              <Text selectable style={{ marginTop: 4, color: GameTheme.gold, fontSize: 19, fontWeight: '900', letterSpacing: 2 }}>
-                {referralSummary?.code ?? (referralError ? 'Unavailable' : 'Loading...')}
-              </Text>
+        {isGuest || !user ? (
+          <LinearGradient
+            colors={['#FFFFFF', '#FFFDFC']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: 20, borderWidth: 1, borderColor: '#D8C3A5', padding: 16 }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: 'rgba(244,199,107,0.14)' }}>
+                <Share2 size={20} color={GameTheme.gold} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={{ color: '#241B14', fontSize: 14, fontWeight: '900' }}>Invite friends with an account</Text>
+                <Text style={{ marginTop: 4, color: '#806F60', fontSize: 11, lineHeight: 16 }}>
+                  Sign in to get your referral code and earn rewards together.
+                </Text>
+              </View>
             </View>
             <Pressable
-              onPress={() => void copyReferralCode()}
-              disabled={!referralSummary}
+              onPress={() => router.push('/login')}
               accessibilityRole="button"
-              accessibilityLabel="Copy referral code"
-              style={{ minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: 'rgba(244,199,107,0.16)', paddingHorizontal: 10, opacity: referralSummary ? 1 : 0.5 }}
+              accessibilityLabel="Sign in to invite friends"
+              className="mt-4 h-[44px] flex-row items-center justify-center rounded-[13px] bg-[#A96832]"
             >
-              <Copy size={14} color={GameTheme.gold} />
-              <Text style={{ marginLeft: 5, color: GameTheme.gold, fontSize: 10, fontWeight: '900' }}>Copy</Text>
+              <LogIn size={16} color="#FFFFFF" strokeWidth={2.2} />
+              <Text style={{ marginLeft: 8, color: '#FFFFFF', fontSize: 12, fontWeight: '900' }}>Sign in to invite friends</Text>
             </Pressable>
-            <Pressable
-              onPress={() => void shareReferralCode()}
-              disabled={!referralSummary}
-              accessibilityRole="button"
-              accessibilityLabel="Share referral code"
-              style={{ minHeight: 38, marginLeft: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: GameTheme.gold, paddingHorizontal: 10, opacity: referralSummary ? 1 : 0.5 }}
-            >
-              <Share2 size={14} color="#241B14" />
-              <Text style={{ marginLeft: 5, color: '#241B14', fontSize: 10, fontWeight: '900' }}>Share</Text>
-            </Pressable>
-          </View>
-          {referralError ? (
-            <Text style={{ marginTop: 7, color: '#FFB3A7', fontSize: 10 }}>
-              Referral details could not be loaded.
-            </Text>
-          ) : null}
-          <View style={{ marginTop: 11, flexDirection: 'row' }}>
-            <View style={{ flex: 1, borderRadius: 12, backgroundColor: 'rgba(255,249,233,0.65)', padding: 10 }}>
-              <Text style={{ color: '#241B14', fontSize: 9, fontWeight: '800', letterSpacing: 0.7 }}>TOTAL INVITES</Text>
-              <Text style={{ marginTop: 3, color: '#241B14', fontSize: 17, fontWeight: '900' }}>{referralSummary?.totalInvites ?? '—'}</Text>
+          </LinearGradient>
+        ) : (
+          <LinearGradient
+            colors={['#FFFFFF', '#FFFDFC']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: 20, borderWidth: 1, borderColor: '#D8C3A5', padding: 15 }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: 'rgba(244,199,107,0.12)' }}>
+                <Share2 size={20} color={GameTheme.gold} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 11 }}>
+                <Text style={{ color: '#241B14', fontSize: 13, fontWeight: '900' }}>Share your referral code</Text>
+                <Text style={{ marginTop: 3, color: '#241B14', fontSize: 10, lineHeight: 14 }}>
+                  Earn 100 coins when a friend confirms their account; they get 50 too.
+                </Text>
+              </View>
             </View>
-            <View style={{ width: 8 }} />
-            <View style={{ flex: 1, borderRadius: 12, backgroundColor: 'rgba(255,249,233,0.65)', padding: 10 }}>
-              <Text style={{ color: '#241B14', fontSize: 9, fontWeight: '800', letterSpacing: 0.7 }}>SUCCESSFUL</Text>
-              <Text style={{ marginTop: 3, color: '#241B14', fontSize: 17, fontWeight: '900' }}>{referralSummary?.successfulReferrals ?? '—'}</Text>
+            <View style={{ marginTop: 13, flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: 1, borderColor: 'rgba(123,94,39,0.14)', backgroundColor: 'rgba(255,249,233,0.65)', padding: 11 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#241B14', fontSize: 9, fontWeight: '800', letterSpacing: 1 }}>YOUR REFERRAL CODE</Text>
+                <Text selectable style={{ marginTop: 4, color: GameTheme.gold, fontSize: 19, fontWeight: '900', letterSpacing: 2 }}>
+                  {referralSummary?.code ?? (referralError ? 'Unavailable' : 'Loading...')}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => void copyReferralCode()}
+                disabled={!referralSummary}
+                accessibilityRole="button"
+                accessibilityLabel="Copy referral code"
+                style={{ minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: 'rgba(244,199,107,0.16)', paddingHorizontal: 10, opacity: referralSummary ? 1 : 0.5 }}
+              >
+                <Copy size={14} color={GameTheme.gold} />
+                <Text style={{ marginLeft: 5, color: GameTheme.gold, fontSize: 10, fontWeight: '900' }}>Copy</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => void shareReferralCode()}
+                disabled={!referralSummary}
+                accessibilityRole="button"
+                accessibilityLabel="Share referral code"
+                style={{ minHeight: 38, marginLeft: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: GameTheme.gold, paddingHorizontal: 10, opacity: referralSummary ? 1 : 0.5 }}
+              >
+                <Share2 size={14} color="#241B14" />
+                <Text style={{ marginLeft: 5, color: '#241B14', fontSize: 10, fontWeight: '900' }}>Share</Text>
+              </Pressable>
             </View>
-          </View>
-        </LinearGradient>
+            {referralError ? (
+              <Text style={{ marginTop: 7, color: '#FFB3A7', fontSize: 10 }}>
+                Referral details could not be loaded.
+              </Text>
+            ) : null}
+            <View style={{ marginTop: 11, flexDirection: 'row' }}>
+              <View style={{ flex: 1, borderRadius: 12, backgroundColor: 'rgba(255,249,233,0.65)', padding: 10 }}>
+                <Text style={{ color: '#241B14', fontSize: 9, fontWeight: '800', letterSpacing: 0.7 }}>TOTAL INVITES</Text>
+                <Text style={{ marginTop: 3, color: '#241B14', fontSize: 17, fontWeight: '900' }}>{referralSummary?.totalInvites ?? '—'}</Text>
+              </View>
+              <View style={{ width: 8 }} />
+              <View style={{ flex: 1, borderRadius: 12, backgroundColor: 'rgba(255,249,233,0.65)', padding: 10 }}>
+                <Text style={{ color: '#241B14', fontSize: 9, fontWeight: '800', letterSpacing: 0.7 }}>SUCCESSFUL</Text>
+                <Text style={{ marginTop: 3, color: '#241B14', fontSize: 17, fontWeight: '900' }}>{referralSummary?.successfulReferrals ?? '—'}</Text>
+              </View>
+            </View>
+          </LinearGradient>
+        )}
 
         <SectionHeading title="Game History" trailing={`${profileData.matches.length} MATCHES`} />
         <Panel style={{ backgroundColor: '#FFFFFF', borderColor: '#D8C3A5' }}>

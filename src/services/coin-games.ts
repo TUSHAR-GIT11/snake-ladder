@@ -68,6 +68,12 @@ export async function startAiCoinGame(requestId: string) {
   return requireRoomId(supabase.rpc('start_ai_game', { p_request_id: requestId }));
 }
 
+export async function getActiveAiCoinGame() {
+  const { data, error } = await supabase.rpc('get_active_ai_game');
+  if (error) throw new Error(error.message);
+  return typeof data === 'string' ? data : null;
+}
+
 export async function createOnlineCoinRoom(requestId: string, playerLimit: number) {
   return requireRoomId(supabase.rpc('create_online_room', {
     p_request_id: requestId,
