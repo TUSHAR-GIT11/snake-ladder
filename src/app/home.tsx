@@ -169,7 +169,10 @@ export default function HomeScreen() {
                   ]);
                   return;
                 }
-                router.push('/game/online-multiplayer');
+                router.push({
+                  pathname: '/game/online-multiplayer',
+                  params: { resumeCheck: Date.now().toString() },
+                });
               }}
             />
           </View>

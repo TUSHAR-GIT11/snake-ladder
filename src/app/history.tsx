@@ -1,6 +1,6 @@
 import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StatusBar, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, RefreshControl, ScrollView, StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -50,6 +50,22 @@ export default function HistoryScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [filter, setFilter] = useState<HistoryFilter>('all');
+
+  const handleBack = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace('/home');
+  }, [router]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      handleBack();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [handleBack]);
 
   const loadHistory = useCallback(async (refresh = false) => {
     if (!user || isGuest) {
@@ -106,7 +122,7 @@ export default function HistoryScreen() {
       >
         <View style={{ height: 58, marginTop: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ position: 'absolute', left: 0 }}>
-            <BackButton onPress={() => router.back()} accessibilityLabel="Go back" />
+            <BackButton onPress={handleBack} accessibilityLabel="Go back" />
           </View>
           <View style={{ alignItems: 'center' }}>
             <Text style={{ marginTop: 2, color: '#241B14', fontSize: 21, fontWeight: '900', letterSpacing: -0.5 }}>Game History</Text>

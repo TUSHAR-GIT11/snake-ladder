@@ -74,6 +74,12 @@ export async function getActiveAiCoinGame() {
   return typeof data === 'string' ? data : null;
 }
 
+export async function getActiveOnlineCoinRoom() {
+  const { data, error } = await supabase.rpc('get_active_online_room');
+  if (error) throw new Error(error.message);
+  return typeof data === 'string' ? data : null;
+}
+
 export async function createOnlineCoinRoom(requestId: string, playerLimit: number) {
   return requireRoomId(supabase.rpc('create_online_room', {
     p_request_id: requestId,
@@ -116,6 +122,30 @@ export async function abandonCoinGame(roomId: string) {
 export async function leaveActiveOnlineMatch(roomId: string) {
   const { error } = await supabase.rpc('leave_active_online_match', { p_room_id: roomId });
   if (error) throw new Error(error.message);
+}
+
+export async function leaveOnlineMatch(roomId: string, userId: string) {
+  const game = await fetchCoinGameState(roomId);
+  if (game.game_mode !== 'online') throw new Error('This is not an online match.');
+
+  if (game.status === 'waiting') {
+    if (isOnlineRoomHost(game, userId)) {
+      await cancelOnlineCoinRoom(roomId);
+    } else {
+      await leaveOnlineCoinRoom(roomId);
+    }
+  } else if (game.status === 'active') {
+    await leaveActiveOnlineMatch(roomId);
+  }
+}
+
+export function isOnlineRoomHost(game: CoinGameState, userId: string) {
+  return game.creator_user_id === userId || game.players.some((player) =>
+    player.seat === 1
+      && player.user_id === userId
+      && player.left_at === null
+      && !player.is_ai,
+  );
 }
 
 export async function fetchCoinGameState(roomId: string): Promise<CoinGameState> {

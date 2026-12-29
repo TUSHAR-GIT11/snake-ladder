@@ -1,6 +1,6 @@
 import { HapticPressable as Pressable } from '@/components/ui/haptic-pressable';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, StatusBar, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, StatusBar, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Coins } from 'lucide-react-native';
@@ -23,6 +23,7 @@ import {
   fetchCoinGameState,
   abandonCoinGame,
   cancelOnlineCoinRoom,
+  isOnlineRoomHost,
   leaveActiveOnlineMatch,
   leaveOnlineCoinRoom,
   newCoinGameRequestId,
@@ -119,9 +120,13 @@ export function ServerCoinGameScreen({
   useEffect(() => {
     const initialRequest = setTimeout(() => void refreshGame(), 0);
     const interval = setInterval(() => void refreshGame(), 2000);
+    const appStateSubscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshGame();
+    });
     return () => {
       clearTimeout(initialRequest);
       clearInterval(interval);
+      appStateSubscription.remove();
       stopStepSound();
     };
   }, [refreshGame]);
@@ -290,7 +295,7 @@ export function ServerCoinGameScreen({
     try {
       const currentGame = game ?? await fetchCoinGameState(roomId);
       if (currentGame.status === 'waiting') {
-        if (currentGame.creator_user_id === userId) {
+        if (userId && isOnlineRoomHost(currentGame, userId)) {
           await cancelOnlineCoinRoom(roomId);
         } else {
           await leaveOnlineCoinRoom(roomId);

@@ -3,9 +3,10 @@ import '../global.css';
 import { useCallback, useEffect, useRef } from 'react';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { ActivityIndicator, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, BackHandler, View, useColorScheme } from 'react-native';
 import { SignupBonusController } from '@/components/modals/signup-bonus-controller';
 import { ReferralRewardController } from '@/components/referrals/referral-reward-controller';
+import { OnlineMatchResumeController } from '@/components/modals/online-match-resume-controller';
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
 import { CoinWalletProvider } from '@/contexts/coin-wallet-context';
 import { hasUnshownSignupBonus } from '@/services/signup-bonus';
@@ -31,6 +32,7 @@ export default function RootLayout() {
             <AuthNavigator />
             <SignupBonusController />
             <ReferralRewardController />
+            <OnlineMatchResumeController />
           </View>
         </ThemeProvider>
       </CoinWalletProvider>
@@ -70,6 +72,19 @@ function AuthNavigator() {
       active = false;
     };
   }, [isGuest, loading, routeGroup, routeName, router, segments.length, user]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (router.canGoBack()) return false;
+      if (segments[0] === 'home' || (routeGroup === '(auth)' && routeName === 'login')) {
+        BackHandler.exitApp();
+      } else {
+        router.replace('/home');
+      }
+      return true;
+    });
+    return () => subscription.remove();
+  }, [routeGroup, routeName, router, segments]);
 
   if (loading) return <View className="flex-1 items-center justify-center bg-[#031C19]"><ActivityIndicator color="#F4C76B" /></View>;
   return <Stack screenOptions={{ headerShown: false }} />;
